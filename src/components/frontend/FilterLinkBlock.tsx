@@ -94,7 +94,7 @@ export function FilterLinkBlockView({
     >
       <span className="flex min-w-0 items-center gap-2 px-[15px] py-1">
         <FilterIcon className="size-4 shrink-0" />
-        <span className="min-w-0 truncate whitespace-nowrap">{meta.collectionLabel}</span>
+        <span className="min-w-0 truncate whitespace-nowrap">{collectionLabel}</span>
       </span>
       <span aria-hidden className="w-0.5 shrink-0 self-stretch bg-current" />
       <span className="flex min-w-0 items-center px-[15px] py-1">
