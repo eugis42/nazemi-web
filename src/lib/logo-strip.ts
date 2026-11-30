@@ -56,7 +56,10 @@ export function resolveLogoStripItems(raw: unknown): LogoStripItem[] {
       if (!row || typeof row !== 'object') continue
       const media = mediaFromUnknown((row as { image?: unknown }).image)
       if (!media) continue
-      const url = mediaSizeURL(media, 'large') || mediaURL(media)
+      // SVG: original. Raster: `large` (fit inside, no crop) — never `thumb` (square cover).
+      const isSvg =
+        media.mimeType === 'image/svg+xml' || /\.svg([?#]|$)/i.test(media.url || media.filename || '')
+      const url = (isSvg ? mediaURL(media) : mediaSizeURL(media, 'large')) || mediaURL(media)
       if (!url) continue
       const href =
         typeof (row as { href?: unknown }).href === 'string'
@@ -76,7 +79,9 @@ export function resolveLogoStripItems(raw: unknown): LogoStripItem[] {
   source.images.forEach((image, index) => {
     const media = mediaFromUnknown(image)
     if (!media) return
-    const url = mediaSizeURL(media, 'large') || mediaURL(media)
+    const isSvg =
+      media.mimeType === 'image/svg+xml' || /\.svg([?#]|$)/i.test(media.url || media.filename || '')
+    const url = (isSvg ? mediaURL(media) : mediaSizeURL(media, 'large')) || mediaURL(media)
     if (!url) return
     out.push({
       alt: mediaAlt(media, media.filename || 'Logo'),

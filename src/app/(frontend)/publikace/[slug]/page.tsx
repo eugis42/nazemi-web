@@ -8,7 +8,7 @@ import {
 } from '@/components/frontend/LivePreviewDetailViews'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { menuParentForHref, withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import { assertCollectionEnabled, getCollectionLabel } from '@/lib/enabled-collections'
 import { draftFindOptions,
   getListingWhere,
   getPayloadClient,
@@ -92,7 +92,7 @@ export default async function PublikaceDetailPage({
           href: withSiteQuery(menuMatch.parent.href, site.slug),
           label: menuMatch.parent.label,
         },
-        { href: withSiteQuery(listingHref, site.slug), label: 'Publikace' },
+        { href: withSiteQuery(listingHref, site.slug), label: getCollectionLabel(site, 'publikace') },
         {
           href: withSiteQuery(`/publikace/${doc.slug}`, site.slug),
           label: doc.title,
@@ -100,7 +100,7 @@ export default async function PublikaceDetailPage({
       ]
     : [
         { href: withSiteQuery('/', site.slug), label: 'Domů' },
-        { href: withSiteQuery(listingHref, site.slug), label: 'Publikace' },
+        { href: withSiteQuery(listingHref, site.slug), label: getCollectionLabel(site, 'publikace') },
         {
           href: withSiteQuery(`/publikace/${doc.slug}`, site.slug),
           label: doc.title,

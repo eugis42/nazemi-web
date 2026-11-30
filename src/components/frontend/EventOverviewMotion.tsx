@@ -3,9 +3,8 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 
 /**
- * Sticky bar + refine media square to text-column height on lg+.
- * First paint uses CSS fallback (`.event-overview-media`); this only adjusts —
- * never zeroes width (that caused a visible flash).
+ * Sticky bar + size media to text-column height on lg+, keeping the image’s
+ * natural aspect ratio (width = height × AR, capped at 50% of row).
  */
 export function EventOverviewMotion({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
@@ -18,10 +17,11 @@ export function EventOverviewMotion({ children }: { children: ReactNode }) {
 
     const media = hero.querySelector<HTMLElement>('.event-overview-media')
     const body = media?.nextElementSibling as HTMLElement | null
+    const img = media?.querySelector('img')
     const header = document.querySelector<HTMLElement>('[data-component="site-header"]')
     const rowQuery = window.matchMedia('(min-width: 1024px)')
     let observer: ResizeObserver | undefined
-    let lastAppliedSize = 0
+    let lastKey = ''
 
     function headerOffset() {
       const fromVar = Number.parseFloat(
@@ -35,14 +35,30 @@ export function EventOverviewMotion({ children }: { children: ReactNode }) {
       if (!media) return
       media.style.width = ''
       media.style.height = ''
-      lastAppliedSize = 0
+      lastKey = ''
     }
 
-    function applyMediaSize(size: number) {
-      if (!media || size <= 0 || size === lastAppliedSize) return
-      media.style.width = `${size}px`
-      media.style.height = `${size}px`
-      lastAppliedSize = size
+    function imageAspect(): number {
+      if (!img) return 1
+      const w = img.naturalWidth
+      const h = img.naturalHeight
+      if (w > 0 && h > 0) return w / h
+      // Fallback until decode: prefer landscape-ish card AR.
+      return 16 / 9
+    }
+
+    function applyMediaSize(bodyHeight: number) {
+      if (!media || bodyHeight <= 0) return
+      const ar = imageAspect()
+      const row = media.parentElement
+      const maxW = row ? Math.floor(row.getBoundingClientRect().width * 0.5) : Number.POSITIVE_INFINITY
+      const width = Math.min(Math.round(bodyHeight * ar), maxW)
+      const height = Math.round(bodyHeight)
+      const key = `${width}x${height}`
+      if (key === lastKey) return
+      media.style.width = `${width}px`
+      media.style.height = `${height}px`
+      lastKey = key
     }
 
     function syncMediaSize() {
@@ -78,6 +94,9 @@ export function EventOverviewMotion({ children }: { children: ReactNode }) {
       })
     }
 
+    const onImgLoad = () => refresh()
+    img?.addEventListener('load', onImgLoad)
+
     refresh()
     window.addEventListener('scroll', syncSticky, { passive: true })
     window.addEventListener('resize', refresh, { passive: true })
@@ -88,6 +107,7 @@ export function EventOverviewMotion({ children }: { children: ReactNode }) {
       window.removeEventListener('scroll', syncSticky)
       window.removeEventListener('resize', refresh)
       rowQuery.removeEventListener('change', refresh)
+      img?.removeEventListener('load', onImgLoad)
       observer?.disconnect()
       clearMediaSize()
     }

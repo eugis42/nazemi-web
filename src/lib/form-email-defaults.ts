@@ -154,6 +154,12 @@ export function withFormEmailDefaults(field: Field): Field {
 
   return {
     ...field,
+    // H1: public /api/forms must not leak notification addresses.
+    access: {
+      ...('access' in field && field.access ? field.access : {}),
+      read: ({ req }) => Boolean(req.user),
+      update: ({ req }) => Boolean(req.user),
+    },
     fields: field.fields.map((inner) => {
       if (inner.type === 'row' && Array.isArray(inner.fields)) {
         return {

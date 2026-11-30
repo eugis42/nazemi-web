@@ -23,8 +23,13 @@ export async function resolveAdminEditHref(
 ): Promise<string | null> {
   if (id == null || id === '') return null
 
+  const headerStore = await headers()
+  // Cheap skip for anonymous majority — Payload auth cookie name.
+  const cookie = headerStore.get('cookie') || ''
+  if (!cookie.includes('payload-token')) return null
+
   const payload = await getPayloadClient()
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await payload.auth({ headers: headerStore })
   // Content collections: update = editorOrAdmin (role admin|editor).
   if (!userRole(user)) return null
 

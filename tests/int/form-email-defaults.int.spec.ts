@@ -106,6 +106,7 @@ describe('form email defaults', () => {
 
     expect(patched.type).toBe('array')
     if (patched.type !== 'array') return
+    expect(patched.access?.read).toBeTypeOf('function')
     const row = patched.fields[0]
     expect(row?.type).toBe('row')
     if (row?.type !== 'row') return

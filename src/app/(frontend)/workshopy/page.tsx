@@ -5,7 +5,11 @@ import { WorkshopCard } from '@/components/frontend/cards'
 import { EmptyState, FilterBar, Pagination, type FilterChip } from '@/components/frontend/listing'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { hrefWith, queryList, toggleQueryValue, withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import {
+  assertCollectionEnabled,
+  getCollectionLabel,
+  getCollectionSubheadline,
+} from '@/lib/enabled-collections'
 import {
   findTaxonomyBySlugs,
   findUsedTaxonomy,
@@ -32,7 +36,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
-  return buildPageMetadata({ doc: { title: 'Workshopy' }, path: '/workshopy', site })
+  return buildPageMetadata({
+    doc: { title: getCollectionLabel(site, 'workshopy') },
+    path: '/workshopy',
+    site,
+  })
 }
 
 export default async function WorkshopsPage({
@@ -48,6 +56,8 @@ export default async function WorkshopsPage({
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
   assertCollectionEnabled(site, 'workshopy')
+  const label = getCollectionLabel(site, 'workshopy')
+  const subheadline = getCollectionSubheadline(site, 'workshopy')
   const payload = await getPayloadClient()
   const page = Math.max(1, Number(query.page) || 1)
 
@@ -126,7 +136,7 @@ export default async function WorkshopsPage({
         { audience: undefined, page: undefined, topic: undefined },
         site.slug,
       ),
-      label: 'Všechny workshopy',
+      label: 'Všechno',
       solid: true,
     },
   ]
@@ -165,7 +175,7 @@ export default async function WorkshopsPage({
     <SiteShell
       breadcrumbs={[
         { href: withSiteQuery('/', site.slug), label: 'Domů' },
-        { href: withSiteQuery('/workshopy', site.slug), label: 'Workshopy' },
+        { href: withSiteQuery('/workshopy', site.slug), label },
       ]}
       mainClassName="pt-content-top"
       site={site}
@@ -173,9 +183,12 @@ export default async function WorkshopsPage({
     >
       <div className="container section-stack">
         <section className="flex flex-col gap-grid" data-block="workshops">
-          <h1 className="text-display text-ground">Workshopy</h1>
+          <h1 className="text-display text-ground">{label}</h1>
+          {subheadline ? (
+            <p className="w-full max-w-[874px] text-body-inter text-ground/80">{subheadline}</p>
+          ) : null}
           <FilterBar
-            ariaLabel="Filtrovat workshopy"
+            ariaLabel={`Filtr ${label}`}
             primary={allChip}
             sections={[
               { label: 'Cílová skupina', chips: audienceChips },

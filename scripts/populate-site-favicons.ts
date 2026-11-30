@@ -1,5 +1,6 @@
 /**
- * Upload favicon assets and attach them to the main site (Branding → Favicon).
+ * Upload per-site favicon SVG + Apple Touch PNG and attach to Sites branding.
+ * Assets live in public/seed/: favicon-{slug}.svg, apple-touch-{slug}.png
  * Usage: pnpm exec tsx scripts/populate-site-favicons.ts
  */
 import 'dotenv/config'
@@ -7,75 +8,81 @@ import 'dotenv/config'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
-import { MAIN_SITE_SLUG } from '../src/lib/site-context'
 import { upsertMedia } from '../src/seed/utils'
+
+const SITE_FAVICONS = [
+  { slug: 'nazemi', label: 'NaZemi' },
+  { slug: 'nanebi', label: 'NaNebi' },
+  { slug: 'flowmakers', label: 'Flowmakers' },
+] as const
 
 async function main() {
   const payload = await getPayload({ config })
 
-  const [icon, apple] = await Promise.all([
-    upsertMedia({
-      alt: 'Favicon NaZemi (SVG)',
-      file: 'favicon.svg',
-      payload,
-    }),
-    upsertMedia({
-      alt: 'Apple Touch Icon NaZemi',
-      file: 'apple-touch-icon.png',
-      payload,
-    }),
-  ])
+  for (const { slug, label } of SITE_FAVICONS) {
+    const [icon, apple] = await Promise.all([
+      upsertMedia({
+        alt: `Favicon ${label} (SVG)`,
+        file: `favicon-${slug}.svg`,
+        payload,
+      }),
+      upsertMedia({
+        alt: `Apple Touch Icon ${label}`,
+        file: `apple-touch-${slug}.png`,
+        payload,
+      }),
+    ])
 
-  const sites = await payload.find({
-    collection: 'sites',
-    depth: 0,
-    draft: true,
-    limit: 10,
-    overrideAccess: true,
-    pagination: false,
-    where: { slug: { equals: MAIN_SITE_SLUG } },
-  })
+    const sites = await payload.find({
+      collection: 'sites',
+      depth: 0,
+      draft: true,
+      limit: 1,
+      overrideAccess: true,
+      pagination: false,
+      where: { slug: { equals: slug } },
+    })
 
-  const site = sites.docs[0]
-  if (!site) {
-    throw new Error(`Site slug=${MAIN_SITE_SLUG} not found`)
+    const site = sites.docs[0]
+    if (!site) {
+      payload.logger.warn({ msg: `Site slug=${slug} not found — skip` })
+      continue
+    }
+
+    const favicon = {
+      appleTouchIcon: apple.id,
+      icon: icon.id,
+    }
+
+    await payload.update({
+      id: site.id,
+      collection: 'sites',
+      data: { favicon },
+      draft: false,
+      overrideAccess: true,
+    })
+
+    await payload.update({
+      id: site.id,
+      collection: 'sites',
+      data: { favicon },
+      draft: true,
+      overrideAccess: true,
+    })
+
+    payload.logger.info({
+      msg: `Favicon attached to ${slug}`,
+      siteId: site.id,
+      iconId: icon.id,
+      appleId: apple.id,
+      iconUrl: icon.url,
+      appleUrl: apple.url,
+      appleSize:
+        typeof apple.width === 'number' && typeof apple.height === 'number'
+          ? `${apple.width}×${apple.height}`
+          : undefined,
+    })
   }
-
-  await payload.update({
-    id: site.id,
-    collection: 'sites',
-    data: {
-      favicon: {
-        appleTouchIcon: apple.id,
-        icon: icon.id,
-      },
-    },
-    draft: false,
-    overrideAccess: true,
-  })
-
-  // Also update draft version if present
-  await payload.update({
-    id: site.id,
-    collection: 'sites',
-    data: {
-      favicon: {
-        appleTouchIcon: apple.id,
-        icon: icon.id,
-      },
-    },
-    draft: true,
-    overrideAccess: true,
-  })
-
-  payload.logger.info({
-    msg: 'Favicon attached to main site',
-    siteId: site.id,
-    iconId: icon.id,
-    appleId: apple.id,
-    iconUrl: icon.url,
-    appleUrl: apple.url,
-  })
 
   process.exit(0)
 }

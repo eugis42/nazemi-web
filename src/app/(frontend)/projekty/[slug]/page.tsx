@@ -8,7 +8,7 @@ import {
 } from '@/components/frontend/LivePreviewDetailViews'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import { assertCollectionEnabled, getCollectionLabel } from '@/lib/enabled-collections'
 import { draftFindOptions,
   getListingWhere,
   getPayloadClient,
@@ -94,7 +94,7 @@ export default async function ProjectDetailPage({
         beforeMain={<ProjektHeaderLivePreview />}
         breadcrumbs={[
           { href: withSiteQuery('/', site.slug), label: 'Domů' },
-          { href: withSiteQuery('/projekty', site.slug), label: 'Projekty' },
+          { href: withSiteQuery('/projekty', site.slug), label: getCollectionLabel(site, 'projekty') },
           {
             href: withSiteQuery(`/projekty/${doc.slug}`, site.slug),
             label: doc.title,

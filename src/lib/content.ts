@@ -1,6 +1,10 @@
 import type { CSSProperties } from 'react'
 
 import type { Media, Site } from '@/payload-types'
+import { withSiteHref, type SiteHrefContext } from '@/lib/site-hosting'
+
+export type { SiteHrefContext }
+export { withSiteHref as withSiteQuery }
 
 import { additionalColorsToCssVars } from '@/lib/lexical-text-color'
 import { nestedMainMenu, resolveMenuItem } from '@/lib/menu'
@@ -138,6 +142,9 @@ export type PopulatedSite = {
   name: string
   slug: string
   siteType?: 'main' | 'subsite' | null
+  hostingMode?: 'parameter' | 'subdomain' | 'domain' | null
+  subdomain?: string | null
+  customDomain?: string | null
   primaryColor?: string | null
   primaryBackgroundColor?: string | null
   accentColor?: string | null
@@ -234,7 +241,7 @@ export function hrefWith(
   }
 
   const query = params.toString()
-  return withSiteQuery(query ? `${basePath}?${query}` : basePath, siteSlug)
+  return withSiteHref(query ? `${basePath}?${query}` : basePath, siteSlug)
 }
 
 type MenuChild = { href: string; label: string }
@@ -280,13 +287,4 @@ export function menuParentForHref(
   }
 
   return null
-}
-
-export function withSiteQuery(href: string, siteSlug: string): string {
-  if (!href || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('#')) {
-    return href
-  }
-  if (!siteSlug || siteSlug === 'nazemi') return href
-  const sep = href.includes('?') ? '&' : '?'
-  return `${href}${sep}site=${encodeURIComponent(siteSlug)}`
 }

@@ -8,7 +8,7 @@ import {
 } from '@/components/frontend/LivePreviewDetailViews'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import { assertCollectionEnabled, getCollectionLabel } from '@/lib/enabled-collections'
 import { draftFindOptions,
   getListingWhere,
   getPayloadClient,
@@ -106,7 +106,7 @@ export default async function WorkshopDetailPage({
         beforeMain={<WorkshopHeaderLivePreview siteSlug={site.slug} />}
         breadcrumbs={[
           { href: withSiteQuery('/', site.slug), label: 'Domů' },
-          { href: withSiteQuery('/workshopy', site.slug), label: 'Workshopy' },
+          { href: withSiteQuery('/workshopy', site.slug), label: getCollectionLabel(site, 'workshopy') },
           {
             href: withSiteQuery(`/workshopy/${doc.slug}`, site.slug),
             label: doc.title,

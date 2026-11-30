@@ -3,6 +3,8 @@ import type { CollectionConfig } from 'payload'
 import { usersAccess } from '@/access/roles'
 import { ADMIN_NAV_ADMINISTRATION } from '@/lib/admin-nav-groups'
 
+const authCookiesSecure = (process.env.NEXT_PUBLIC_SERVER_URL || '').startsWith('https://')
+
 export const Users: CollectionConfig = {
   slug: 'users',
   access: usersAccess,
@@ -11,7 +13,13 @@ export const Users: CollectionConfig = {
     group: ADMIN_NAV_ADMINISTRATION,
     useAsTitle: 'email',
   },
-  auth: true,
+  auth: {
+    cookies: {
+      sameSite: 'Lax',
+      // Local http admin needs Secure=false; prod HTTPS forces Secure.
+      secure: authCookiesSecure,
+    },
+  },
   fields: [
     {
       name: 'name',

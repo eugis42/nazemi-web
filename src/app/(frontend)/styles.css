@@ -26,9 +26,17 @@
 
 @font-face {
   font-family: 'Inter';
-  src: url('/fonts/InterVariable.ttf') format('truetype');
+  src: url('/fonts/InterVariable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/InterVariable-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -1218,15 +1226,14 @@
   }
 
   /*
-   * Event hero media — square beside text.
+   * Event hero media beside text.
    * Mobile: full-width square.
-   * lg+: CSS fallback square (≤50% / 28rem) so SSR/first paint isn’t the raw
-   * img intrinsic size. JS may refine to text-column height; never leave
-   * `lg:w-auto` unconstrained (that was the huge→scaled flash).
+   * lg+: height follows text column (JS); width = height × image AR (≤50%).
+   * Fallback before JS: 16:9 ≤50% (not a tall forced square).
    */
   .event-overview-media {
     @apply relative aspect-square w-full min-h-0 min-w-0 shrink-0 overflow-hidden bg-ground;
-    @apply lg:w-[min(50%,28rem)] lg:max-w-[50%] lg:shrink-0 lg:grow-0;
+    @apply lg:aspect-video lg:w-[min(50%,28rem)] lg:max-w-[50%] lg:shrink-0 lg:grow-0;
 
     img {
       @apply absolute inset-0 size-full object-cover;

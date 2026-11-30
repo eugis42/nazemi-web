@@ -80,7 +80,7 @@ export default async function PersonDetailPage({
       depth: 0,
       limit: 100,
       pagination: false,
-      sort: 'sortOrder',
+      sort: '_order',
       where: listingWhere,
     }),
   ])

@@ -9,6 +9,22 @@ const dirname = path.dirname(__filename)
 // NEXT_BUILD_LOWMEM=1 (default `npm run build`) — 1 compile worker. `build:fast` omits this.
 const lowmem = process.env.NEXT_BUILD_LOWMEM === '1'
 
+const publicHttps = (process.env.NEXT_PUBLIC_SERVER_URL || '').startsWith('https://')
+
+// Baseline headers only — full CSP deferred (breaks Payload admin / Next inline scripts).
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=()',
+  },
+  ...(publicHttps
+    ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
+    : []),
+]
+
 const nextConfig: NextConfig = {
   // Required by Dockerfile (Next standalone output).
   output: 'standalone',
@@ -23,6 +39,28 @@ const nextConfig: NextConfig = {
     serverActions: {
       allowedOrigins: ['nazemi.localhost', 'localhost:4100'],
     },
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: securityHeaders,
+      },
+      {
+        source: '/api/preview',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      },
+      {
+        // Media filenames are unique; long cache OK. Replace-same-name → short-circuit via new name.
+        source: '/api/media/file/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+    ]
   },
   images: {
     localPatterns: [

@@ -5,7 +5,11 @@ import { NewsCard } from '@/components/frontend/cards'
 import { EmptyState, FilterBar, Pagination, type FilterChip } from '@/components/frontend/listing'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { hrefWith, queryList, toggleQueryValue, withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import {
+  assertCollectionEnabled,
+  getCollectionLabel,
+  getCollectionSubheadline,
+} from '@/lib/enabled-collections'
 import {
   findTaxonomyBySlugs,
   findUsedRelationIds,
@@ -28,7 +32,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
-  return buildPageMetadata({ doc: { title: 'Aktuality' }, path: '/aktuality', site })
+  const label = getCollectionLabel(site, 'aktuality')
+  return buildPageMetadata({ doc: { title: label }, path: '/aktuality', site })
 }
 
 export default async function NewsListingPage({
@@ -44,6 +49,8 @@ export default async function NewsListingPage({
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
   assertCollectionEnabled(site, 'aktuality')
+  const label = getCollectionLabel(site, 'aktuality')
+  const subheadline = getCollectionSubheadline(site, 'aktuality')
   const payload = await getPayloadClient()
   const page = Math.max(1, Number(query.page) || 1)
 
@@ -109,7 +116,7 @@ export default async function NewsListingPage({
         { page: undefined, source: undefined, tag: undefined },
         site.slug,
       ),
-      label: 'Všechny aktuality',
+      label: 'Všechno',
       solid: true,
     },
   ]
@@ -140,7 +147,7 @@ export default async function NewsListingPage({
         { page: undefined, source: toggleQueryValue(activeSourceSlugs, source.slug) },
         site.slug,
       ),
-      label: `Aktuality ${source.name}`,
+      label: `${label} ${source.name}`,
       source: true,
     }
   })
@@ -149,7 +156,7 @@ export default async function NewsListingPage({
     <SiteShell
       breadcrumbs={[
         { href: withSiteQuery('/', site.slug), label: 'Domů' },
-        { href: withSiteQuery('/aktuality', site.slug), label: 'Aktuality' },
+        { href: withSiteQuery('/aktuality', site.slug), label },
       ]}
       mainClassName="pt-content-top"
       site={site}
@@ -157,9 +164,12 @@ export default async function NewsListingPage({
     >
       <div className="container section-stack">
         <section className="flex flex-col gap-grid" data-block="news">
-          <h1 className="text-display text-ground">Aktuality</h1>
+          <h1 className="text-display text-ground">{label}</h1>
+          {subheadline ? (
+            <p className="w-full max-w-[874px] text-body-inter text-ground/80">{subheadline}</p>
+          ) : null}
           <FilterBar
-            ariaLabel="Filtrovat aktuality"
+            ariaLabel={`Filtr ${label}`}
             primary={allChip}
             sections={[
               { label: 'Téma', chips: tagChips },

@@ -143,6 +143,24 @@ Needs global `portless` (`npm i -g portless`). Set `NEXT_PUBLIC_SERVER_URL=http:
 
 Default seed admin (local): `admin@nazemi.local` / `payload-demo-password` after `npm run seed`.
 
+## Sub-site hosting (DNS / TLS / proxy)
+
+Same Node app as main; reverse proxy must accept the Host and terminate TLS. CMS field **Způsob zveřejnění** (`hostingMode`). Mode `parameter` (`?site=`) needs **nothing** extra.
+
+### Mode `subdomain` — `{label}.nazemi.cz`
+
+- **DNS:** `{label}.nazemi.cz` → app server (or wildcard `*.nazemi.cz`).
+- **TLS:** certificate valid for that host (or `*.nazemi.cz`).
+- **Proxy:** vhost/alias for `{label}.nazemi.cz` → same upstream as `nazemi.cz`.
+
+### Mode `domain` — `{customDomain}`
+
+- **DNS:** `{customDomain}` (and `www` if used) → app server.
+- **TLS:** certificate valid for that hostname(s).
+- **Proxy:** vhost for `{customDomain}` → same upstream as `nazemi.cz`.
+
+Flip CMS `hostingMode` only after the three above work for that host. App then 308-redirects `?site=` / wrong host to the canonical origin.
+
 ## Useful scripts
 
 | Command | Purpose |

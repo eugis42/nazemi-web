@@ -1,4 +1,5 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import { ValidationError } from 'payload'
 
 import { sitesAccess } from '@/access/roles'
 import { additionalColorField } from '@/fields/additionalColor'
@@ -19,6 +20,11 @@ import { ADMIN_NAV_ADMINISTRATION } from '@/lib/admin-nav-groups'
 import { DEFAULT_ADDITIONAL_COLORS } from '@/lib/site-colors'
 import { ensureCollectionHomesForSite } from '@/lib/collection-homes'
 import { MAIN_SITE_SLUG } from '@/lib/site-context'
+import {
+  normalizeHostname,
+  normalizeSubdomainLabel,
+  type SiteHostingMode,
+} from '@/lib/site-hosting'
 
 /**
  * At most one `siteType: main` (unique slug `nazemi`).
@@ -35,6 +41,8 @@ const ensureSingleMainSite: CollectionBeforeChangeHook = async ({ data, original
   nextData.siteType = 'main'
   nextData.slug = MAIN_SITE_SLUG
   nextData.subdomain = null
+  nextData.hostingMode = null
+  nextData.customDomain = null
 
   const currentId = originalDoc?.id
   const others = await req.payload.find({
@@ -84,13 +92,143 @@ const ensureSingleMainSite: CollectionBeforeChangeHook = async ({ data, original
   return nextData
 }
 
+/** Enforce hosting mode fields + uniqueness for subdomain / custom domain. */
+const enforceHostingMode: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
+  const nextData = { ...(data || {}) }
+  const siteType = nextData.siteType ?? originalDoc?.siteType
+
+  if (siteType === 'main') {
+    nextData.hostingMode = null
+    nextData.customDomain = null
+    nextData.subdomain = null
+    return nextData
+  }
+
+  const mode = (nextData.hostingMode ??
+    originalDoc?.hostingMode ??
+    'parameter') as SiteHostingMode
+  nextData.hostingMode = mode
+
+  if (mode === 'parameter') {
+    if (typeof nextData.subdomain === 'string' && nextData.subdomain.trim()) {
+      const label = normalizeSubdomainLabel(nextData.subdomain)
+      if (!label) {
+        throw new ValidationError({
+          errors: [
+            {
+              message: 'Subdoména musí být jen štítek (např. nanebi), ne celá URL.',
+              path: 'subdomain',
+            },
+          ],
+        })
+      }
+      nextData.subdomain = label
+    }
+    if (typeof nextData.customDomain === 'string' && nextData.customDomain.trim()) {
+      const host = normalizeHostname(nextData.customDomain)
+      if (!host) {
+        throw new ValidationError({
+          errors: [{ message: 'Neplatná vlastní doména.', path: 'customDomain' }],
+        })
+      }
+      nextData.customDomain = host
+    }
+    return nextData
+  }
+
+  if (mode === 'subdomain') {
+    const raw = nextData.subdomain ?? originalDoc?.subdomain
+    const label = normalizeSubdomainLabel(typeof raw === 'string' ? raw : null)
+    if (!label) {
+      throw new ValidationError({
+        errors: [
+          {
+            message: 'Pro režim Subdoména vyplňte štítek (např. nanebi) — bez teček a URL.',
+            path: 'subdomain',
+          },
+        ],
+      })
+    }
+    nextData.subdomain = label
+    nextData.customDomain = null
+
+    const currentId = originalDoc?.id
+    const clash = await req.payload.find({
+      collection: 'sites',
+      depth: 0,
+      draft: true,
+      limit: 1,
+      overrideAccess: true,
+      pagination: false,
+      where: {
+        and: [
+          { subdomain: { equals: label } },
+          ...(currentId ? [{ id: { not_equals: currentId } }] : []),
+        ],
+      },
+    })
+    if (clash.docs[0]) {
+      throw new ValidationError({
+        errors: [{ message: `Subdoména „${label}“ už používá jiný web.`, path: 'subdomain' }],
+      })
+    }
+    return nextData
+  }
+
+  // domain
+  const rawDomain = nextData.customDomain ?? originalDoc?.customDomain
+  const host = normalizeHostname(typeof rawDomain === 'string' ? rawDomain : null)
+  if (!host) {
+    throw new ValidationError({
+      errors: [
+        {
+          message: 'Pro režim Vlastní doména zadejte hostname (např. www.projekt.cz), bez https://.',
+          path: 'customDomain',
+        },
+      ],
+    })
+  }
+  if (host === 'nazemi.cz' || host === 'www.nazemi.cz') {
+    throw new ValidationError({
+      errors: [{ message: 'Vlastní doména nesmí být nazemi.cz.', path: 'customDomain' }],
+    })
+  }
+  nextData.customDomain = host
+
+  const currentId = originalDoc?.id
+  const twin = host.startsWith('www.') ? host.slice(4) : `www.${host}`
+  const clash = await req.payload.find({
+    collection: 'sites',
+    depth: 0,
+    draft: true,
+    limit: 1,
+    overrideAccess: true,
+    pagination: false,
+    where: {
+      and: [
+        {
+          or: [{ customDomain: { equals: host } }, { customDomain: { equals: twin } }],
+        },
+        ...(currentId ? [{ id: { not_equals: currentId } }] : []),
+      ],
+    },
+  })
+  if (clash.docs[0]) {
+    throw new ValidationError({
+      errors: [{ message: `Doména „${host}“ už používá jiný web.`, path: 'customDomain' }],
+    })
+  }
+
+  return nextData
+}
+
 export const Sites: CollectionConfig = {
   slug: 'sites',
   access: sitesAccess,
   admin: {
-    defaultColumns: ['name', 'slug', 'siteType', '_status'],
+    defaultColumns: ['name', 'slug', 'siteType', 'hostingMode', '_status'],
     group: ADMIN_NAV_ADMINISTRATION,
-    listSearchableFields: ['name', 'slug'],
+    listSearchableFields: ['name', 'slug', 'subdomain', 'customDomain'],
     useAsTitle: 'name',
     components: {
       edit: {
@@ -141,13 +279,45 @@ export const Sites: CollectionConfig = {
               required: true,
             },
             {
+              name: 'hostingMode',
+              type: 'select',
+              defaultValue: 'parameter',
+              label: 'Způsob zveřejnění',
+              options: [
+                { label: 'Parametr (?site=) — jen staging', value: 'parameter' },
+                { label: 'Subdoména', value: 'subdomain' },
+                { label: 'Vlastní doména', value: 'domain' },
+              ],
+              admin: {
+                condition: (_, siblingData) => siblingData.siteType === 'subsite',
+                description:
+                  'Parametr — web na hlavní doméně přes ?site=slug (např. nazemi.cz/?site=nanebi). Jen pro staging / přípravu; po zveřejnění nepřepínat sem. Žádné DNS navíc. Subdoména — kanonická adresa https://{subdoména}.nazemi.cz; po zapnutí výhradně tam, ?site= se přesměruje. Vyžaduje DNS + TLS + vhost. Vlastní doména — kanonická https://{vlastní-doména}; ?site= i subdoména se přesměrují. Vyžaduje DNS u registrátora + TLS + vhost.',
+              },
+            },
+            {
               name: 'subdomain',
               type: 'text',
               admin: {
-                condition: (_, siblingData) => siblingData.siteType === 'subsite',
-                description: 'Produkční host; lokálně stačí ?site=slug.',
+                condition: (_, siblingData) =>
+                  siblingData.siteType === 'subsite' &&
+                  (siblingData.hostingMode === 'subdomain' ||
+                    siblingData.hostingMode === 'parameter' ||
+                    !siblingData.hostingMode),
+                description:
+                  'Jen štítek (např. nanebi) → nanebi.nazemi.cz. Ne celá URL. Povinné při režimu Subdoména.',
               },
               label: 'Subdoména',
+            },
+            {
+              name: 'customDomain',
+              type: 'text',
+              admin: {
+                condition: (_, siblingData) =>
+                  siblingData.siteType === 'subsite' && siblingData.hostingMode === 'domain',
+                description:
+                  'Hostname bez https:// (např. www.projekt.cz). Povinné při režimu Vlastní doména.',
+              },
+              label: 'Vlastní doména',
             },
           ],
         },
@@ -179,7 +349,7 @@ export const Sites: CollectionConfig = {
               label: 'Favicon',
               admin: {
                 description:
-                  'Ikona v záložce prohlížeče a na ploše iOS. SVG + Apple Touch PNG 180×180 (čtverec, sky pozadí, značka beze změny tvaru).',
+                  'Ikona v záložce prohlížeče a na ploše iOS. SVG + Apple Touch PNG (čtverec).',
               },
               fields: [
                 {
@@ -190,7 +360,7 @@ export const Sites: CollectionConfig = {
                   filterOptions: imageUploadFilter,
                   admin: {
                     description:
-                      'Primární ikona — SVG se sky pozadím. Propojí se do <head> jako rel="icon".',
+                      'Primární ikona — SVG. Propojí se do <head> jako rel="icon".',
                   },
                 },
                 {
@@ -201,7 +371,7 @@ export const Sites: CollectionConfig = {
                   filterOptions: imageUploadFilter,
                   admin: {
                     description:
-                      'PNG 180×180 (sky pozadí) pro iOS. Propojí se jako rel="apple-touch-icon".',
+                      'Čtvercový PNG pro iOS (rel="apple-touch-icon"). Minimum 180×180; doporučeno 1024×1024 (Retina / vyšší hustota pixelů). Bez limitu nahrání nad 180 — klidně větší soubor.',
                   },
                 },
               ],
@@ -724,6 +894,55 @@ export const Sites: CollectionConfig = {
                 },
               ],
             },
+            {
+              name: 'collectionLabels',
+              type: 'group',
+              label: 'Názvy sekcí na webu',
+              admin: {
+                description:
+                  'Volitelný přepis názvu a podnadpisu sekce jen na frontendu (H1, drobečky, vyhledávání). Prázdné = výchozí. Admin a URL beze změny.',
+              },
+              fields: (
+                [
+                  ['aktuality', 'Aktuality', 'Aktuality'],
+                  ['kalendar', 'Kalendář', 'Kalendář'],
+                  ['projekty', 'Projekty', 'Projekty'],
+                  ['workshopy', 'Workshopy', 'Workshopy'],
+                  ['publikace', 'Publikace', 'Publikace'],
+                  ['lide', 'Lidé', 'Lidé (Kontakt / /lide)'],
+                ] as const
+              ).map(([name, label, defaultHint]) => ({
+                name,
+                type: 'group' as const,
+                label,
+                admin: {
+                  ...(name === 'projekty'
+                    ? { condition: (data: { siteType?: string }) => data?.siteType === 'main' }
+                    : {}),
+                  hideGutter: true,
+                },
+                fields: [
+                  {
+                    name: 'label',
+                    type: 'text' as const,
+                    label: 'Název na webu',
+                    admin: {
+                      description: `Výchozí: ${defaultHint}`,
+                      width: '40%',
+                    },
+                  },
+                  {
+                    name: 'subheadline',
+                    type: 'textarea' as const,
+                    label: 'Podnadpis',
+                    admin: {
+                      description: 'Volitelný text přímo pod H1 na stránce výpisu.',
+                      width: '60%',
+                    },
+                  },
+                ],
+              })),
+            },
           ],
         },
       ],
@@ -741,10 +960,14 @@ export const Sites: CollectionConfig = {
         ) {
           data.additionalColors = [...DEFAULT_ADDITIONAL_COLORS]
         }
-        if (args.context?.skipMainSiteGuard) {
-          return data
+        if (args.operation === 'create' && data.siteType !== 'main' && !data.hostingMode) {
+          data.hostingMode = 'parameter'
         }
-        return ensureSingleMainSite({ ...args, data })
+        if (args.context?.skipMainSiteGuard) {
+          return enforceHostingMode({ ...args, data })
+        }
+        const afterMain = await ensureSingleMainSite({ ...args, data })
+        return enforceHostingMode({ ...args, data: afterMain })
       },
     ],
     afterChange: [

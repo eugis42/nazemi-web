@@ -3,7 +3,11 @@ import type { Metadata } from 'next'
 import { ProjectHeader } from '@/components/frontend/cards'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import {
+  assertCollectionEnabled,
+  getCollectionLabel,
+  getCollectionSubheadline,
+} from '@/lib/enabled-collections'
 import { getListingWhere, getPayloadClient, resolveSiteFromCurrentRequest } from '@/lib/frontend'
 import { buildPageMetadata } from '@/lib/metadata'
 
@@ -14,7 +18,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
-  return buildPageMetadata({ doc: { title: 'Projekty' }, path: '/projekty', site })
+  return buildPageMetadata({
+    doc: { title: getCollectionLabel(site, 'projekty') },
+    path: '/projekty',
+    site,
+  })
 }
 
 export default async function ProjectsPage({
@@ -25,6 +33,8 @@ export default async function ProjectsPage({
   const { site: querySiteSlug } = await searchParams
   const site = await resolveSiteFromCurrentRequest(querySiteSlug)
   assertCollectionEnabled(site, 'projekty')
+  const label = getCollectionLabel(site, 'projekty')
+  const subheadline = getCollectionSubheadline(site, 'projekty')
   const payload = await getPayloadClient()
   const projects = await payload.find({
     collection: 'projekty',
@@ -41,11 +51,17 @@ export default async function ProjectsPage({
     <SiteShell
       breadcrumbs={[
         { href: withSiteQuery('/', site.slug), label: 'Domů' },
-        { href: withSiteQuery('/projekty', site.slug), label: 'Projekty' },
+        { href: withSiteQuery('/projekty', site.slug), label },
       ]}
       site={site}
       stacked={false}
     >
+      {subheadline ? (
+        <div className="container section-stack pb-0" data-block="projects-intro">
+          <h1 className="text-display text-ground">{label}</h1>
+          <p className="w-full max-w-[874px] text-body-inter text-ground/80">{subheadline}</p>
+        </div>
+      ) : null}
       <div data-block="projects">
         {projects.docs.map((item, index) => (
           <ProjectHeader

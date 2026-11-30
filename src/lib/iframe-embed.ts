@@ -82,6 +82,47 @@ function isAllowlistedScriptHost(src: string): boolean {
   }
 }
 
+/** Own site / media URLs — sandboxed iframe with allow-same-origin → parent XSS. */
+function isSameOriginOrMediaEmbed(src: string): boolean {
+  let url: URL
+  try {
+    url = new URL(src)
+  } catch {
+    return true
+  }
+
+  const path = url.pathname.toLowerCase()
+  if (path.startsWith('/api/media') || path.startsWith('/media/')) return true
+
+  const host = url.hostname.toLowerCase()
+  if (host === 'localhost' || host.endsWith('.localhost')) return true
+
+  const server = process.env.NEXT_PUBLIC_SERVER_URL?.trim()
+  if (server) {
+    try {
+      const pub = new URL(server)
+      if (host === pub.hostname.toLowerCase()) return true
+      // Apex / www twin
+      const bare = host.replace(/^www\./, '')
+      const pubBare = pub.hostname.toLowerCase().replace(/^www\./, '')
+      if (bare === pubBare) return true
+    } catch {
+      /* ignore bad env */
+    }
+  }
+
+  // Common production hosts for this project (even if env unset in tests).
+  if (
+    host === 'nazemi.cz' ||
+    host.endsWith('.nazemi.cz') ||
+    host === 'novy.nazemi.cz'
+  ) {
+    return true
+  }
+
+  return false
+}
+
 /**
  * Lone external <script src="https://…"> (no inline body, no other markup).
  * Self-closing and normal close tags both OK.
@@ -140,6 +181,9 @@ export function resolveSafeIframeEmbed(input: unknown): SafeIframeEmbed | null {
     return { kind: 'script', src }
   }
 
+  // H3 alt: block same-origin / media iframes (no third-party host allowlist).
+  if (isSameOriginOrMediaEmbed(src)) return null
+
   return { kind: 'iframe', src, width, height }
 }
 
@@ -153,7 +197,7 @@ export function validateIframeEmbedSource(value: unknown): true | string {
     return 'Vložte https URL, <iframe>, nebo povolený <script src="https://…">.'
   }
   if (!resolveSafeIframeEmbed(value)) {
-    return 'Povolen jen bezpečný https odkaz, <iframe>, nebo <script> z dovoleného hostitele (např. widget.proca.app). Inline skripty a http:// nejdou.'
+    return 'Povolen jen bezpečný https odkaz, <iframe> (ne vlastní web / média), nebo <script> z dovoleného hostitele (např. widget.proca.app). Inline skripty a http:// nejdou.'
   }
   return true
 }

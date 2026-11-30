@@ -55,11 +55,20 @@ const dirname = path.dirname(filename)
 const smtpHost = process.env.SMTP_HOST?.trim()
 const smtpPort = Number(process.env.SMTP_PORT || 587)
 
+const payloadSecret = process.env.PAYLOAD_SECRET?.trim() || ''
+if (payloadSecret.length < 32) {
+  throw new Error(
+    'PAYLOAD_SECRET must be set to a random string of at least 32 characters (see .env.example).',
+  )
+}
+
+const publicServerUrl = process.env.NEXT_PUBLIC_SERVER_URL?.trim() || ''
+
 export default buildConfig({
   // Legacy blocks kept out of the Add Block drawer but still resolvable in admin.
   blocks: legacyBlocks,
   // Public URL in production (cookies / absolute URLs). Local: leave unset.
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || undefined,
+  serverURL: publicServerUrl || undefined,
   email: smtpHost
     ? nodemailerAdapter({
         defaultFromAddress: process.env.SMTP_FROM || 'web@nazemi.cz',
@@ -80,7 +89,7 @@ export default buildConfig({
   admin: {
     // Local only — never set PAYLOAD_AUTO_LOGIN in staging/prod.
     autoLogin:
-      process.env.PAYLOAD_AUTO_LOGIN === 'true'
+      process.env.NODE_ENV !== 'production' && process.env.PAYLOAD_AUTO_LOGIN === 'true'
         ? {
             email: 'admin@nazemi.local',
             password: 'payload-demo-password',
@@ -126,7 +135,7 @@ export default buildConfig({
       cs,
     },
   },
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: payloadSecret,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
@@ -158,6 +167,7 @@ export default buildConfig({
         fields: ({ defaultFields }) => [
           siteField,
           // Nested editor — root Lexical has formEmbed → would recurse forever.
+          // emails[]: field-level read locked (H1) via withFormEmailDefaults.
           ...defaultFields.map(withNestedLexicalEditor),
         ],
         hooks: {

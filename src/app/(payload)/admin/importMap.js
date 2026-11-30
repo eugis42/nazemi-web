@@ -5,6 +5,7 @@ import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { NbspFeatureClient as NbspFeatureClient_25305ef94692f5557dcf37a9f33cf6a2 } from '../../../components/admin/lexical/NbspFeature'
 import { NazemiTableCsFeatureClient as NazemiTableCsFeatureClient_863a9d86bce9cca2a4627a8e8df7c764 } from '../../../components/admin/lexical/NazemiTableCsFeature'
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SiteTextColorVarsFeatureClient as SiteTextColorVarsFeatureClient_cded58a8e2b2ffb8bdea4ab0b57f6849 } from '../../../components/admin/lexical/SiteTextColorVarsFeature'
@@ -64,6 +65,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/lexical/NbspFeature#NbspFeatureClient": NbspFeatureClient_25305ef94692f5557dcf37a9f33cf6a2,
   "/components/admin/lexical/NazemiTableCsFeature#NazemiTableCsFeatureClient": NazemiTableCsFeatureClient_863a9d86bce9cca2a4627a8e8df7c764,
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/lexical/SiteTextColorVarsFeature#SiteTextColorVarsFeatureClient": SiteTextColorVarsFeatureClient_cded58a8e2b2ffb8bdea4ab0b57f6849,

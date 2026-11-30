@@ -8,7 +8,7 @@ import {
 } from '@/components/frontend/LivePreviewDetailViews'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import { assertCollectionEnabled, getCollectionLabel } from '@/lib/enabled-collections'
 import { draftFindOptions,
   getListingWhere,
   getPayloadClient,
@@ -91,7 +91,7 @@ export default async function EventDetailPage({
         beforeMain={<KalendarOverviewLivePreview siteSlug={site.slug} />}
         breadcrumbs={[
           { href: withSiteQuery('/', site.slug), label: 'Domů' },
-          { href: withSiteQuery('/kalendar', site.slug), label: 'Kalendář' },
+          { href: withSiteQuery('/kalendar', site.slug), label: getCollectionLabel(site, 'kalendar') },
           { href: withSiteQuery(`/kalendar/${doc.slug}`, site.slug), label: doc.title },
         ]}
         editHref={editHref}

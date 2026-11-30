@@ -6,6 +6,49 @@ import { resolveMenuItem } from '@/lib/menu'
 
 export type EnabledCollectionKey = keyof NonNullable<Site['enabledCollections']>
 
+/** Default FE section names (admin collection labels stay Czech originals). */
+export const DEFAULT_COLLECTION_LABELS: Record<EnabledCollectionKey, string> = {
+  aktuality: 'Aktuality',
+  kalendar: 'Kalendář',
+  projekty: 'Projekty',
+  workshopy: 'Workshopy',
+  publikace: 'Publikace',
+  lide: 'Lidé',
+}
+
+type CollectionLabelSite = { collectionLabels?: Site['collectionLabels'] } | null | undefined
+
+function collectionLabelEntry(
+  site: CollectionLabelSite,
+  key: EnabledCollectionKey,
+): { label?: string | null; subheadline?: string | null } | string | null | undefined {
+  return site?.collectionLabels?.[key]
+}
+
+/** Site override from Funkcionalita → collectionLabels.label, else default. */
+export function getCollectionLabel(site: CollectionLabelSite, key: EnabledCollectionKey): string {
+  const entry = collectionLabelEntry(site, key)
+  const raw =
+    typeof entry === 'string'
+      ? entry
+      : entry && typeof entry === 'object'
+        ? entry.label
+        : null
+  if (typeof raw === 'string' && raw.trim()) return raw.trim()
+  return DEFAULT_COLLECTION_LABELS[key]
+}
+
+/** Optional FE subheadline under listing H1 (Funkcionalita → collectionLabels.subheadline). */
+export function getCollectionSubheadline(
+  site: CollectionLabelSite,
+  key: EnabledCollectionKey,
+): string | null {
+  const entry = collectionLabelEntry(site, key)
+  if (!entry || typeof entry === 'string') return null
+  const raw = entry.subheadline
+  return typeof raw === 'string' && raw.trim() ? raw.trim() : null
+}
+
 const HREF_TO_COLLECTION: { prefix: string; key: EnabledCollectionKey }[] = [
   { prefix: '/aktuality', key: 'aktuality' },
   { prefix: '/kalendar', key: 'kalendar' },

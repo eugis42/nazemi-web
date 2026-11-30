@@ -11,16 +11,40 @@ import {
 
 type SubmissionRow = { field: string; value: string }
 
-function asSubmissionData(raw: unknown): SubmissionRow[] | null {
+const MAX_SUBMISSION_ROWS = 64
+const MAX_FIELD_NAME_LEN = 120
+const MAX_VALUE_LEN = 10_000
+
+function allowedFieldNames(fields: unknown): Set<string> {
+  const names = new Set<string>()
+  if (!Array.isArray(fields)) return names
+  for (const raw of fields) {
+    if (!raw || typeof raw !== 'object') continue
+    const name = (raw as { name?: unknown }).name
+    if (typeof name === 'string' && name.trim()) names.add(name.trim())
+  }
+  return names
+}
+
+function asSubmissionData(
+  raw: unknown,
+  allowed: Set<string>,
+): SubmissionRow[] | null {
   if (!Array.isArray(raw)) return null
+  if (raw.length > MAX_SUBMISSION_ROWS) return null
   const rows: SubmissionRow[] = []
   for (const item of raw) {
     if (!item || typeof item !== 'object') return null
     const field = (item as { field?: unknown }).field
     const value = (item as { value?: unknown }).value
     if (typeof field !== 'string' || !field.trim()) return null
+    const name = field.trim()
+    if (name.length > MAX_FIELD_NAME_LEN) return null
+    if (allowed.size > 0 && !allowed.has(name)) return null
     if (value === null || value === undefined) continue
-    rows.push({ field: field.trim(), value: String(value) })
+    const str = String(value)
+    if (str.length > MAX_VALUE_LEN) return null
+    rows.push({ field: name, value: str })
   }
   return rows
 }
@@ -62,8 +86,7 @@ export async function POST(request: NextRequest) {
     typeof data.form === 'number' || typeof data.form === 'string' ? data.form : null
   const formId =
     typeof formRaw === 'string' && /^\d+$/.test(formRaw) ? Number(formRaw) : formRaw
-  const submissionData = asSubmissionData(data.submissionData)
-  if (formId == null || formId === '' || !submissionData) {
+  if (formId == null || formId === '') {
     return NextResponse.json({ error: FORM_BOT_GENERIC_ERROR }, { status: 400 })
   }
 
@@ -75,6 +98,12 @@ export async function POST(request: NextRequest) {
       id: formId,
       overrideAccess: true,
     })
+
+    const allowed = allowedFieldNames(form.fields)
+    const submissionData = asSubmissionData(data.submissionData, allowed)
+    if (!submissionData) {
+      return NextResponse.json({ error: FORM_BOT_GENERIC_ERROR }, { status: 400 })
+    }
 
     const doc = await payload.create({
       collection: 'form-submissions',

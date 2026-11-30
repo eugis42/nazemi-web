@@ -18,7 +18,11 @@ import {
   toggleQueryValue,
   withSiteQuery,
 } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import {
+  assertCollectionEnabled,
+  getCollectionLabel,
+  getCollectionSubheadline,
+} from '@/lib/enabled-collections'
 import {
   findTaxonomyBySlugs,
   findUsedTaxonomy,
@@ -45,7 +49,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
-  return buildPageMetadata({ doc: { title: 'Publikace' }, path: '/publikace', site })
+  return buildPageMetadata({
+    doc: { title: getCollectionLabel(site, 'publikace') },
+    path: '/publikace',
+    site,
+  })
 }
 
 export default async function PublikacePage({
@@ -62,6 +70,8 @@ export default async function PublikacePage({
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
   assertCollectionEnabled(site, 'publikace')
+  const collectionLabel = getCollectionLabel(site, 'publikace')
+  const subheadline = getCollectionSubheadline(site, 'publikace')
   const payload = await getPayloadClient()
   const page = Math.max(1, Number(query.page) || 1)
   const order = resolvePublikaceOrder(query.order)
@@ -128,7 +138,7 @@ export default async function PublikacePage({
   const availableTopicSlugs = new Set(availableTopics.map((topic) => topic.slug))
 
   const isMetodiky = activeTypeSlugs.length === 1 && activeTypeSlugs[0] === METODIKY_SLUG
-  const heading = isMetodiky ? 'Metodiky' : 'Publikace'
+  const heading = isMetodiky ? 'Metodiky' : collectionLabel
   const listingHref = isMetodiky ? `/publikace?filter=${METODIKY_SLUG}` : '/publikace'
 
   const current = {
@@ -146,7 +156,7 @@ export default async function PublikacePage({
         { filter: undefined, page: undefined, topic: undefined },
         site.slug,
       ),
-      label: 'Všechny publikace',
+      label: 'Všechno',
       solid: true,
     },
   ]
@@ -219,8 +229,11 @@ export default async function PublikacePage({
       <div className="container section-stack">
         <section className="flex flex-col gap-grid" data-block="publications">
           <h1 className="text-display text-ground">{heading}</h1>
+          {subheadline && !isMetodiky ? (
+            <p className="w-full max-w-[874px] text-body-inter text-ground/80">{subheadline}</p>
+          ) : null}
           <FilterBar
-            ariaLabel="Filtrovat publikace"
+            ariaLabel={`Filtr ${collectionLabel}`}
             primary={allChip}
             sections={[
               { label: 'Typ publikace', chips: typeChips },

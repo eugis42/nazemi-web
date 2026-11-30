@@ -22,6 +22,7 @@ import { resolveLogoStripItems } from '@/lib/logo-strip'
 import { NazemiRichText } from '@/components/frontend/NazemiRichText'
 import { PillarsBlock } from '@/components/frontend/PillarsBlock'
 import { resolveBlockActions } from '@/lib/block-actions'
+import { getCollectionLabel } from '@/lib/enabled-collections'
 import { getListingWhere, getPayloadClient } from '@/lib/frontend'
 import { resolveGalleryImages } from '@/lib/gallery'
 
@@ -40,126 +41,104 @@ export async function HomepageBlocks({
 }) {
   if (!blocks?.length) return null
 
-  const rendered = []
-
-  for (const [index, block] of blocks.entries()) {
-    const key = block.id || `${block.blockType}-${index}`
-    switch (block.blockType) {
-      case 'hero':
-        rendered.push(
-          <HeroBlock
-            key={key}
-            block={block}
-            narrow={site.siteType === 'subsite'}
-            siteSlug={site.slug}
-          />,
-        )
-        break
-      case 'events':
-        rendered.push(await renderEvents({ key, block, site }))
-        break
-      case 'pillars':
-        rendered.push(<PillarsBlock key={key} block={block} siteSlug={site.slug} />)
-        break
-      case 'news':
-        rendered.push(await renderNews({ key, block, site }))
-        break
-      case 'projects':
-        rendered.push(<ProjectsBlock key={key} block={block} siteSlug={site.slug} />)
-        break
-      case 'about':
-        rendered.push(<AboutBlock key={key} block={block} siteSlug={site.slug} />)
-        break
-      case 'threeColumns':
-        rendered.push(<ColumnsBlock key={key} block={block} siteSlug={site.slug} />)
-        break
-      case 'richText':
-        if (block.content) {
-          rendered.push(
-            <div className="prose-nazemi mx-auto w-full max-w-[874px]" key={key}>
-              <NazemiRichText data={block.content as never} siteSlug={site.slug} />
-            </div>,
-          )
-        }
-        break
-      case 'expandingParagraph':
-        if (block.body && block.summary) {
-          rendered.push(
-            <div
-              className="mx-auto w-full max-w-[874px]"
-              data-block="expandingParagraph"
-              key={key}
-            >
-              <ExpandingParagraph
-                body={<NazemiRichText data={block.body as never} siteSlug={site.slug} />}
-                summary={String(block.summary)}
+  // Parallel data fetches for events/news (and any future async blocks).
+  const rendered = (
+    await Promise.all(
+      blocks.map(async (block, index) => {
+        const key = block.id || `${block.blockType}-${index}`
+        switch (block.blockType) {
+          case 'hero':
+            return (
+              <HeroBlock
+                key={key}
+                block={block}
+                narrow={site.siteType === 'subsite'}
+                siteSlug={site.slug}
               />
-            </div>,
-          )
+            )
+          case 'events':
+            return renderEvents({ key, block, site })
+          case 'pillars':
+            return <PillarsBlock key={key} block={block} siteSlug={site.slug} />
+          case 'news':
+            return renderNews({ key, block, site })
+          case 'projects':
+            return <ProjectsBlock key={key} block={block} siteSlug={site.slug} />
+          case 'about':
+            return <AboutBlock key={key} block={block} siteSlug={site.slug} />
+          case 'threeColumns':
+            return <ColumnsBlock key={key} block={block} siteSlug={site.slug} />
+          case 'richText':
+            if (!block.content) return null
+            return (
+              <div className="prose-nazemi mx-auto w-full max-w-[874px]" key={key}>
+                <NazemiRichText data={block.content as never} siteSlug={site.slug} />
+              </div>
+            )
+          case 'expandingParagraph':
+            if (!block.body || !block.summary) return null
+            return (
+              <div
+                className="mx-auto w-full max-w-[874px]"
+                data-block="expandingParagraph"
+                key={key}
+              >
+                <ExpandingParagraph
+                  body={<NazemiRichText data={block.body as never} siteSlug={site.slug} />}
+                  summary={String(block.summary)}
+                />
+              </div>
+            )
+          case 'gallery':
+            return (
+              <GalleryBlock
+                caption={block.caption ? String(block.caption) : null}
+                columns={(block.columns as '1' | '2' | '3' | null) || '2'}
+                images={resolveGalleryImages(block.images)}
+                key={key}
+              />
+            )
+          case 'logoStrip':
+            return (
+              <LogoStrip
+                align={(block as { align?: string | null }).align === 'center' ? 'center' : 'left'}
+                key={key}
+                logos={resolveLogoStripItems(block)}
+                title={block.title ? String(block.title) : null}
+              />
+            )
+          case 'speakers':
+            return <SpeakersBlockView bare block={block} fullWidth key={key} />
+          case 'testimonials':
+            return <TestimonialsBlockView bare block={block} fullWidth key={key} />
+          case 'callToAction':
+            return <CallToActionBlockView block={block} key={key} siteSlug={site.slug} />
+          case 'formEmbed':
+            return <FormEmbedBlockView block={block} key={key} siteSlug={site.slug} />
+          case 'externalLinkCard':
+            return (
+              <div className="mx-auto w-full max-w-[874px]" key={key}>
+                <ExternalLinkCardView block={block} />
+              </div>
+            )
+          case 'filterLink':
+            return (
+              <div className="mx-auto w-full max-w-[874px]" key={key}>
+                <FilterLinkBlockView block={block} site={site} siteSlug={site.slug} />
+              </div>
+            )
+          case 'iframeEmbed':
+            return (
+              <div className="mx-auto w-full max-w-[874px]" key={key}>
+                <IframeEmbedBlockView block={block} />
+              </div>
+            )
+          default:
+            return null
         }
-        break
-      case 'gallery':
-        rendered.push(
-          <GalleryBlock
-            caption={block.caption ? String(block.caption) : null}
-            columns={(block.columns as '1' | '2' | '3' | null) || '2'}
-            images={resolveGalleryImages(block.images)}
-            key={key}
-          />,
-        )
-        break
-      case 'logoStrip':
-        rendered.push(
-          <LogoStrip
-            align={(block as { align?: string | null }).align === 'center' ? 'center' : 'left'}
-            key={key}
-            logos={resolveLogoStripItems(block)}
-            title={block.title ? String(block.title) : null}
-          />,
-        )
-        break
-      case 'speakers':
-        // Homepage path = full width (no prose cap). Parent already provides `.container`.
-        rendered.push(<SpeakersBlockView bare block={block} fullWidth key={key} />)
-        break
-      case 'testimonials':
-        rendered.push(<TestimonialsBlockView bare block={block} fullWidth key={key} />)
-        break
-      case 'callToAction':
-        rendered.push(
-          <CallToActionBlockView block={block} key={key} siteSlug={site.slug} />,
-        )
-        break
-      case 'formEmbed':
-        rendered.push(
-          <FormEmbedBlockView block={block} key={key} siteSlug={site.slug} />,
-        )
-        break
-      case 'externalLinkCard':
-        rendered.push(
-          <div className="mx-auto w-full max-w-[874px]" key={key}>
-            <ExternalLinkCardView block={block} />
-          </div>,
-        )
-        break
-      case 'filterLink':
-        rendered.push(
-          <div className="mx-auto w-full max-w-[874px]" key={key}>
-            <FilterLinkBlockView block={block} siteSlug={site.slug} />
-          </div>,
-        )
-        break
-      case 'iframeEmbed':
-        rendered.push(
-          <div className="mx-auto w-full max-w-[874px]" key={key}>
-            <IframeEmbedBlockView block={block} />
-          </div>,
-        )
-        break
-      default:
-        break
-    }
-  }
+      }),
+    )
+  ).filter(Boolean)
 
   return <div className="container section-stack">{rendered}</div>
 }
@@ -186,7 +165,7 @@ async function renderEvents({
     if (ids.length) {
       const result = await payload.find({
         collection: 'kalendar',
-        depth: 2,
+        depth: 1,
         limit: ids.length,
         pagination: false,
         where: {
@@ -208,7 +187,7 @@ async function renderEvents({
   } else {
     const result = await payload.find({
       collection: 'kalendar',
-      depth: 2,
+      depth: 1,
       limit,
       sort: 'startDate',
       where: {
@@ -271,7 +250,7 @@ async function renderNews({
     if (ids.length) {
       const result = await payload.find({
         collection: 'aktuality',
-        depth: 2,
+        depth: 1,
         limit: ids.length,
         pagination: false,
         where: {
@@ -293,7 +272,7 @@ async function renderNews({
   } else {
     const result = await payload.find({
       collection: 'aktuality',
-      depth: 2,
+      depth: 1,
       limit,
       sort: '-publishedAt',
       where: await getListingWhere({
@@ -310,7 +289,7 @@ async function renderNews({
     actionLabel: block.actionLabel as string | undefined,
     actions: block.actions as never,
     defaultHref: '/aktuality',
-    defaultLabel: 'Všechny aktuality',
+    defaultLabel: `Všechny ${getCollectionLabel(site, 'aktuality').toLocaleLowerCase('cs')}`,
     siteSlug: site.slug,
   })
 
@@ -320,7 +299,7 @@ async function renderNews({
       items={items}
       key={key}
       siteSlug={site.slug}
-      title={(block.title as string) || 'Aktuality'}
+      title={(block.title as string) || getCollectionLabel(site, 'aktuality')}
     />
   )
 }

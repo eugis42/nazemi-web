@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import { signPreviewToken } from '@/lib/preview-token'
 import { ensureLeadingSlash } from '@/lib/slug'
 
 export type SiteContentCollectionSlug =
@@ -75,6 +76,7 @@ async function resolveSiteSlug(
 
 /**
  * Wraps a frontend path so the preview iframe enables Next.js draft mode (drafts + live merge).
+ * Uses short-lived HMAC token (not the raw PREVIEW_SECRET) — see `preview-token.ts`.
  */
 export function adminLivePreviewUrl(resolvedPath: string): string {
   const path = resolvedPath.startsWith('/') ? resolvedPath : `/${resolvedPath}`
@@ -82,7 +84,7 @@ export function adminLivePreviewUrl(resolvedPath: string): string {
   const u = new URL('/api/preview', 'http://local.invalid')
   u.searchParams.set('path', path)
   if (secret) {
-    u.searchParams.set('secret', secret)
+    u.searchParams.set('token', signPreviewToken(path, secret))
   }
   return `${u.pathname}${u.search}`
 }

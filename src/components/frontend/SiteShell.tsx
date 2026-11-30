@@ -62,8 +62,14 @@ export function SiteShell({
             logoUrl={mediaURL(logo)}
             mainMenu={mainMenu}
             secondaryMenu={site.secondaryMenu}
+            siteHref={{
+              customDomain: site.customDomain,
+              hostingMode: site.hostingMode,
+              siteType: site.siteType,
+              slug: site.slug,
+              subdomain: site.subdomain,
+            }}
             siteName={site.name}
-            siteSlug={site.slug}
           />
           {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : null}
           {beforeMain}

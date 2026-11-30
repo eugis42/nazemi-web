@@ -10,6 +10,7 @@ import {
 } from '@payloadcms/richtext-lexical'
 
 import { NazemiTableCsFeature, NazemiTableFeature } from '@/features/NazemiTableFeature'
+import { NbspFeature } from '@/features/NbspFeature'
 import { SiteTextColorVarsFeature } from '@/features/SiteTextColorVarsFeature'
 import { StripEmptyLexicalNodesFeature } from '@/features/StripEmptyLexicalNodesFeature'
 import {
@@ -124,6 +125,7 @@ export const nazemiLexicalEditor = lexicalEditor({
     StripEmptyLexicalNodesFeature(),
     NazemiTableFeature(),
     NazemiTableCsFeature(),
+    NbspFeature(),
     FixedToolbarFeature(),
     BlocksFeature({
       blocks: nazemiLexicalEmbedBlocks,

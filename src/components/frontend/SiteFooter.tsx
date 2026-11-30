@@ -39,10 +39,10 @@ const FOOTER_LINK_CLASS =
   'text-ground underline underline-offset-2 transition-opacity hover:opacity-70'
 
 function FooterNavLink({
-  siteSlug,
+  site,
   target,
 }: {
-  siteSlug: string
+  site: Site
   target: NonNullable<ReturnType<typeof resolveNavTarget>>
 }) {
   if (target.kind === 'form') {
@@ -58,7 +58,7 @@ function FooterNavLink({
     )
   }
 
-  const href = target.external ? target.href : withSiteQuery(target.href, siteSlug)
+  const href = target.external ? target.href : withSiteQuery(target.href, site)
   return (
     <a
       className={FOOTER_LINK_CLASS}
@@ -84,6 +84,9 @@ export function SiteFooter({ site }: { site: Site }) {
     donate?.title?.trim() || donate?.body?.trim() || showDonateButton,
   )
   const newsletters = site.newsletters || []
+  /** ≤2 newsletters share one row with donate CTA (even flex). 3+ stay below. */
+  const shareDonateRow = showDonate && newsletters.length > 0 && newsletters.length <= 2
+  const stackedNewsletters = shareDonateRow ? [] : newsletters
   /** Design footer stays compact — only the first contact block. */
   const contacts = (site.contactDetails || []).slice(0, 1)
   const logo = site.logo && typeof site.logo === 'object' ? site.logo : null
@@ -94,102 +97,139 @@ export function SiteFooter({ site }: { site: Site }) {
     .filter((t): t is NonNullable<typeof t> => Boolean(t))
   const socialLinks = (site.socialLinks || []).filter((link) => link.url)
 
-  return (
-    <footer className="border-2 border-ground bg-sky" data-component="site-footer">
-      {showDonate ? (
-        <section
-          className={`blend-multiply ${donateSurface.className}`.trim()}
-          data-block="donate-cta"
-          data-component="donate-banner"
-          style={donateSurface.style}
+  const donateInner = (
+    <div className="flex flex-1 flex-col gap-2.5 p-card text-ground">
+      {donate?.title ? <h2 className="text-card-title text-ground">{donate.title}</h2> : null}
+      {donate?.body ? <p className="text-body-inter text-ground">{donate.body}</p> : null}
+      {donateTarget ? (
+        <FormOrLinkButton
+          formId={donateTarget.kind === 'form' ? donateTarget.formId : null}
+          formTitle={donateTarget.kind === 'form' ? donateTarget.formTitle : null}
+          href={
+            donateTarget.kind === 'link'
+              ? donateTarget.external
+                ? donateTarget.href
+                : withSiteQuery(donateTarget.href, site)
+              : undefined
+          }
+          newTab={donateTarget.kind === 'link' ? true : undefined}
+          variant="filled-sky"
         >
-          <div className="flex flex-col gap-2.5 p-card text-ground">
-            {donate?.title ? <h2 className="text-card-title text-ground">{donate.title}</h2> : null}
-            {donate?.body ? <p className="text-body-inter text-ground">{donate.body}</p> : null}
-            {donateTarget ? (
-              <FormOrLinkButton
-                formId={donateTarget.kind === 'form' ? donateTarget.formId : null}
-                formTitle={donateTarget.kind === 'form' ? donateTarget.formTitle : null}
-                href={
-                  donateTarget.kind === 'link'
-                    ? donateTarget.external
-                      ? donateTarget.href
-                      : withSiteQuery(donateTarget.href, site.slug)
-                    : undefined
-                }
-                newTab={donateTarget.kind === 'link' ? true : undefined}
-                variant="filled-sky"
-              >
-                {donateTarget.label}
-              </FormOrLinkButton>
+          {donateTarget.label}
+        </FormOrLinkButton>
+      ) : null}
+    </div>
+  )
+
+  const renderNewsletterColumn = (
+    item: (typeof newsletters)[number],
+    index: number,
+    total: number,
+    opts?: { afterDonate?: boolean },
+  ) => {
+    const afterDonate = Boolean(opts?.afterDonate)
+    const isLast = index === total - 1
+    // Shared donate row: every newsletter follows another cell → always lg left border.
+    // Mobile bottom border between stacked cells; omit on true last cell of the band.
+    const separators = [
+      index > 0 || afterDonate ? 'lg:border-l-2 lg:border-l-ground' : '',
+      !isLast ? 'border-b-2 border-b-ground lg:border-b-0' : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+    const target = resolveNavTarget({
+      href: item.href,
+      label: item.subscribeLabel || 'Přihlásit se k odběru',
+      linkType: item.linkType,
+      reference: item.reference,
+      url: item.subscribeUrl,
+    })
+
+    return (
+      <div
+        className={`flex min-w-0 flex-1 basis-0 flex-col p-card ${separators}`}
+        data-component="newsletter-column"
+        key={`${item.title}-${index}`}
+      >
+        <div className="flex flex-1 flex-col justify-between gap-6">
+          <div className="flex flex-col gap-2.5">
+            <h3 className="text-section-title text-ground">{item.title}</h3>
+            {item.description ? (
+              <p className="font-inter text-sm font-medium leading-snug text-ground">
+                {item.description}
+              </p>
             ) : null}
           </div>
-        </section>
-      ) : null}
+          {target ? (
+            <FormOrLinkButton
+              className="!text-[14px]"
+              formId={target.kind === 'form' ? target.formId : null}
+              formTitle={target.kind === 'form' ? target.formTitle : null}
+              href={
+                target.kind === 'link'
+                  ? target.external
+                    ? target.href
+                    : withSiteQuery(target.href, site)
+                  : undefined
+              }
+              newTab={target.kind === 'link' ? true : undefined}
+              variant="outline-ground"
+            >
+              {target.label}
+            </FormOrLinkButton>
+          ) : null}
+        </div>
+      </div>
+    )
+  }
 
-      {showDonate && newsletters.length ? <Divider /> : null}
-
-      {newsletters.length ? (
+  return (
+    <footer className="border-2 border-ground bg-sky" data-component="site-footer">
+      {shareDonateRow ? (
         <section
-          className="flex flex-col lg:flex-row"
-          data-block="newsletters"
-          data-component="newsletter-grid"
+          className={`grid grid-cols-1 ${newsletters.length === 1 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'}`}
+          data-block="donate-cta"
+          data-component="donate-newsletter-row"
         >
-          {newsletters.map((item, index) => {
-            const isLast = index === newsletters.length - 1
-            const separators = [
-              index > 0 ? 'lg:border-l-2 lg:border-l-ground' : '',
-              !isLast ? 'border-b-2 border-b-ground lg:border-b-0' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')
-            const target = resolveNavTarget({
-              href: item.href,
-              label: item.subscribeLabel || 'Přihlásit se k odběru',
-              linkType: item.linkType,
-              reference: item.reference,
-              url: item.subscribeUrl,
-            })
-
-            return (
-              <div
-                className={`flex flex-1 flex-col p-card ${separators}`}
-                data-component="newsletter-column"
-                key={`${item.title}-${index}`}
-              >
-                <div className="flex flex-1 flex-col justify-between gap-6">
-                  <div className="flex flex-col gap-2.5">
-                    <h3 className="text-section-title text-ground">{item.title}</h3>
-                    {item.description ? (
-                      <p className="font-inter text-sm font-medium leading-snug text-ground">
-                        {item.description}
-                      </p>
-                    ) : null}
-                  </div>
-                  {target ? (
-                    <FormOrLinkButton
-                      className="!text-[14px]"
-                      formId={target.kind === 'form' ? target.formId : null}
-                      formTitle={target.kind === 'form' ? target.formTitle : null}
-                      href={
-                        target.kind === 'link'
-                          ? target.external
-                            ? target.href
-                            : withSiteQuery(target.href, site.slug)
-                          : undefined
-                      }
-                      newTab={target.kind === 'link' ? true : undefined}
-                      variant="outline-ground"
-                    >
-                      {target.label}
-                    </FormOrLinkButton>
-                  ) : null}
-                </div>
-              </div>
-            )
-          })}
+          <div
+            className={`blend-multiply flex min-w-0 flex-col border-b-2 border-b-ground lg:border-b-0 ${donateSurface.className}`.trim()}
+            data-component="donate-banner"
+            style={donateSurface.style}
+          >
+            {donateInner}
+          </div>
+          {newsletters.map((item, index) =>
+            renderNewsletterColumn(item, index, newsletters.length, { afterDonate: true }),
+          )}
         </section>
-      ) : null}
+      ) : (
+        <>
+          {showDonate ? (
+            <section
+              className={`blend-multiply ${donateSurface.className}`.trim()}
+              data-block="donate-cta"
+              data-component="donate-banner"
+              style={donateSurface.style}
+            >
+              {donateInner}
+            </section>
+          ) : null}
+
+          {showDonate && stackedNewsletters.length ? <Divider /> : null}
+
+          {stackedNewsletters.length ? (
+            <section
+              className="flex flex-col lg:flex-row"
+              data-block="newsletters"
+              data-component="newsletter-grid"
+            >
+              {stackedNewsletters.map((item, index) =>
+                renderNewsletterColumn(item, index, stackedNewsletters.length),
+              )}
+            </section>
+          ) : null}
+        </>
+      )}
 
       <Divider />
 
@@ -210,7 +250,7 @@ export function SiteFooter({ site }: { site: Site }) {
             aria-label={`${site.name} — domů`}
             className="inline-block shrink-0"
             data-component="logo"
-            href={withSiteQuery('/', site.slug)}
+            href={withSiteQuery('/', site)}
           >
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -315,7 +355,7 @@ export function SiteFooter({ site }: { site: Site }) {
                   {footerLinks.map((target, index) => (
                     <span key={`${target.kind === 'form' ? target.formId : target.href}-${index}`}>
                       {index > 0 ? <br /> : null}
-                      <FooterNavLink siteSlug={site.slug} target={target} />
+                      <FooterNavLink site={site} target={target} />
                     </span>
                   ))}
                 </p>

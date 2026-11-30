@@ -43,9 +43,9 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <link
           as="font"
           crossOrigin="anonymous"
-          href="/fonts/InterVariable.ttf"
+          href="/fonts/InterVariable.woff2"
           rel="preload"
-          type="font/ttf"
+          type="font/woff2"
         />
       </head>
       <body>{children}</body>

@@ -1,16 +1,26 @@
 import { draftMode, headers } from 'next/headers'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import type { Where } from 'payload'
+import { cache } from 'react'
 
 import config from '@payload-config'
 
-import { FRONTEND_SITE_HEADER, MAIN_SITE_SLUG, getFrontendSiteSlug } from './site-context'
+import { FRONTEND_SITE_HEADER, MAIN_SITE_SLUG, PATHNAME_HEADER, getFrontendSiteSlug } from './site-context'
+import {
+  SEARCH_HEADER,
+  hostMatchesSite,
+  isPublishedMainHost,
+  normalizeHostname,
+  pathSearchWithoutSiteParam,
+  siteCanonicalHost,
+  siteCanonicalOrigin,
+} from './site-hosting'
 
-export const getPayloadClient = async () => {
+export const getPayloadClient = cache(async () => {
   const payloadConfig = await config
   return getPayload({ config: payloadConfig })
-}
+})
 
 /** Next.js draft mode (admin live preview / preview button). */
 export const isDraftPreview = async () => {
@@ -27,6 +37,84 @@ export const draftFindOptions = async () => {
   return { draft } as const
 }
 
+async function findSiteDoc(where: Where, draft: boolean) {
+  const payload = await getPayloadClient()
+  const sites = await payload.find({
+    collection: 'sites',
+    depth: 2,
+    draft,
+    limit: 1,
+    pagination: false,
+    where: draft
+      ? where
+      : {
+          and: [where, { _status: { equals: 'published' } }],
+        },
+  })
+  return sites.docs[0] ?? null
+}
+
+async function resolveSiteFromRequestInner({
+  draft,
+  headerSiteSlug,
+  host,
+  querySiteSlug,
+}: {
+  draft: boolean
+  headerSiteSlug?: null | string
+  host?: null | string
+  querySiteSlug?: null | string
+}) {
+  const hostname = normalizeHostname(host?.split(':')[0] || host)
+
+  // Custom domain host → that site (before slug-from-host, which would miss apex domains).
+  if (!querySiteSlug && hostname && !isPublishedMainHost(hostname)) {
+    const twin = hostname.startsWith('www.') ? hostname.slice(4) : `www.${hostname}`
+    const byDomain = await findSiteDoc(
+      {
+        or: [{ customDomain: { equals: hostname } }, { customDomain: { equals: twin } }],
+      },
+      draft,
+    )
+    if (byDomain) return byDomain
+  }
+
+  const siteSlug = getFrontendSiteSlug({ headerSiteSlug, host, querySiteSlug })
+
+  const identityWhere: Where = {
+    or: [
+      { slug: { equals: siteSlug } },
+      { subdomain: { equals: siteSlug } },
+    ],
+  }
+
+  const matched = await findSiteDoc(identityWhere, draft)
+  if (matched) return matched
+
+  // Unknown / unpublished specific site → no silent swap to another brand.
+  if (siteSlug !== MAIN_SITE_SLUG) {
+    return null
+  }
+
+  return findSiteDoc({ slug: { equals: MAIN_SITE_SLUG } }, draft)
+}
+
+/** Per-request dedupe — primitive args so `cache()` hits. */
+const resolveSiteFromRequestCached = cache(
+  async (
+    draft: boolean,
+    headerSiteSlug: string,
+    host: string,
+    querySiteSlug: string,
+  ) =>
+    resolveSiteFromRequestInner({
+      draft,
+      headerSiteSlug: headerSiteSlug || null,
+      host: host || null,
+      querySiteSlug: querySiteSlug || null,
+    }),
+)
+
 export const resolveSiteFromRequest = async ({
   headerSiteSlug,
   host,
@@ -36,91 +124,24 @@ export const resolveSiteFromRequest = async ({
   host?: null | string
   querySiteSlug?: null | string
 }) => {
-  const siteSlug = getFrontendSiteSlug({ headerSiteSlug, host, querySiteSlug })
   const draft = await isDraftPreview()
-  const payload = await getPayloadClient()
-
-  const identityWhere: Where = {
-    or: [
-      {
-        slug: {
-          equals: siteSlug,
-        },
-      },
-      {
-        subdomain: {
-          equals: siteSlug,
-        },
-      },
-    ],
-  }
-
-  const sites = await payload.find({
-    collection: 'sites',
-    depth: 2,
+  return resolveSiteFromRequestCached(
     draft,
-    limit: 1,
-    pagination: false,
-    where: draft
-      ? identityWhere
-      : {
-          and: [
-            identityWhere,
-            {
-              _status: {
-                equals: 'published',
-              },
-            },
-          ],
-        },
-  })
-
-  if (sites.docs[0]) {
-    return sites.docs[0]
-  }
-
-  // Unknown / unpublished specific site → no silent swap to another brand.
-  if (siteSlug !== MAIN_SITE_SLUG) {
-    return null
-  }
-
-  const fallback = await payload.find({
-    collection: 'sites',
-    depth: 2,
-    draft,
-    limit: 1,
-    pagination: false,
-    where: draft
-      ? {
-          slug: {
-            equals: MAIN_SITE_SLUG,
-          },
-        }
-      : {
-          and: [
-            {
-              slug: {
-                equals: MAIN_SITE_SLUG,
-              },
-            },
-            {
-              _status: {
-                equals: 'published',
-              },
-            },
-          ],
-        },
-  })
-
-  return fallback.docs[0] ?? null
+    headerSiteSlug || '',
+    host || '',
+    querySiteSlug || '',
+  )
 }
 
-export const resolveSiteFromCurrentRequest = async (querySiteSlug?: null | string) => {
+export const resolveSiteFromCurrentRequest = cache(async (querySiteSlug?: null | string) => {
   const headerStore = await headers()
+  const host = headerStore.get('host')
+  const search = headerStore.get(SEARCH_HEADER) || ''
+  const pathname = headerStore.get(PATHNAME_HEADER) || '/'
 
   const site = await resolveSiteFromRequest({
     headerSiteSlug: headerStore.get(FRONTEND_SITE_HEADER),
-    host: headerStore.get('host'),
+    host,
     querySiteSlug,
   })
 
@@ -128,14 +149,29 @@ export const resolveSiteFromCurrentRequest = async (querySiteSlug?: null | strin
     notFound()
   }
 
+  if (!(await isDraftPreview())) {
+    const canonicalHost = siteCanonicalHost(site)
+    if (canonicalHost) {
+      const currentHost = host?.split(':')[0]?.toLowerCase() || null
+      const onCanonical = hostMatchesSite(currentHost, site)
+      const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
+      const hasSiteParam = params.has('site')
+
+      if (!onCanonical || hasSiteParam) {
+        const path = pathSearchWithoutSiteParam(pathname || '/', search)
+        permanentRedirect(`${siteCanonicalOrigin(site)}${path}`)
+      }
+    }
+  }
+
   return site
-}
+})
 
 /**
  * Main + published sub-sites for the “Zdroj” filter on the main web
  * (own content + cross-posts). Empty on sub-sites.
  */
-export const getSourceSites = async (currentSiteSlug: string) => {
+export const getSourceSites = cache(async (currentSiteSlug: string) => {
   if (currentSiteSlug !== MAIN_SITE_SLUG) return []
 
   const draft = await isDraftPreview()
@@ -155,7 +191,7 @@ export const getSourceSites = async (currentSiteSlug: string) => {
   })
 
   return sites.docs
-}
+})
 
 export const getPublicationWhere = async ({
   includeCrossPosted = false,

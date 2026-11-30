@@ -4,7 +4,7 @@ import { ContactBlock, TeamMemberCard } from '@/components/frontend/cards'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { Button } from '@/components/frontend/ui'
 import { withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import { assertCollectionEnabled, getCollectionSubheadline } from '@/lib/enabled-collections'
 import { getListingWhere, getPayloadClient, resolveSiteFromCurrentRequest } from '@/lib/frontend'
 import { buildPageMetadata } from '@/lib/metadata'
 
@@ -26,12 +26,15 @@ export default async function KontaktPage({
   const { site: querySiteSlug } = await searchParams
   const site = await resolveSiteFromCurrentRequest(querySiteSlug)
   assertCollectionEnabled(site, 'lide')
+  const lideSubheadline = getCollectionSubheadline(site, 'lide')
+  const teamHeading =
+    site.collectionLabels?.lide?.label?.trim() || 'Lidé v NaZemi'
   const payload = await getPayloadClient()
   const people = await payload.find({
     collection: 'lide',
     depth: 1,
     limit: 100,
-    sort: 'sortOrder',
+    sort: '_order',
     where: await getListingWhere({
       collection: 'lide',
       siteId: site.id,
@@ -99,7 +102,8 @@ export default async function KontaktPage({
                       {secondary.map((block, index) => (
                         <ContactBlock
                           block={block}
-                          className="w-full lg:w-[calc((100%-4px)/3)]"
+                          // Grow to fill incomplete last row (1–2 cells) instead of sky gutter.
+                          className="w-full lg:min-w-[calc((100%-4px)/3)] lg:flex-1 lg:basis-[calc((100%-4px)/3)]"
                           key={block.id || `${block.title}-${index}`}
                           siteSlug={site.slug}
                         />
@@ -113,7 +117,14 @@ export default async function KontaktPage({
             {people.docs.length ? (
               <section className="overflow-hidden border-2 border-ground" data-block="contact-team">
                 <div className="flex flex-col gap-[2px] bg-ground">
-                  <h2 className="bg-sky p-card text-section-title text-ground">Lidé v NaZemi</h2>
+                  <div className="bg-sky p-card">
+                    <h2 className="text-section-title text-ground">{teamHeading}</h2>
+                    {lideSubheadline ? (
+                      <p className="mt-2 w-full max-w-[874px] text-body-inter text-ground/80">
+                        {lideSubheadline}
+                      </p>
+                    ) : null}
+                  </div>
                   <div className="flex flex-wrap gap-[2px] bg-ground">
                     {people.docs.map((person) => (
                       <TeamMemberCard key={person.id} person={person} siteSlug={site.slug} />

@@ -286,13 +286,14 @@ export function BookCard({ item, siteSlug }: { item: Publikace; siteSlug: string
     >
       {/* Mobile 1-col: natural book size, capped + left. Desktop: square tile. */}
       <div className="relative mb-2 flex w-full shrink-0 items-end justify-start overflow-hidden max-sm:h-auto sm:aspect-square">
-        {cover && mediaSizeURL(cover, 'large') ? (
+        {cover && mediaSizeURL(cover, 'portrait') ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             alt={mediaAlt(cover, item.title)}
             className="object-contain object-left max-sm:h-auto max-sm:max-h-64 max-sm:w-auto max-sm:max-w-[11rem] sm:max-h-full sm:max-w-full"
+            decoding="async"
             loading="lazy"
-            src={mediaSizeURL(cover, 'large') || ''}
+            src={mediaSizeURL(cover, 'portrait') || ''}
           />
         ) : null}
       </div>
@@ -304,7 +305,6 @@ export function BookCard({ item, siteSlug }: { item: Publikace; siteSlug: string
       </div>
       <div className="my-2.5 flex flex-wrap gap-tag" data-component="book-tags">
         <TagGroup muted={false} tags={tagTitles(item.types)} />
-        <TagGroup muted={false} tags={tagTitles(item.topics)} />
       </div>
       {item.excerpt ? <p className="text-body-inter text-ground">{item.excerpt}</p> : null}
       <Button className="mt-auto self-start" tag="span" variant="outline-ground">
@@ -518,7 +518,7 @@ export function ContactBlock({
 
   return (
     <article
-      className={`box-border flex min-h-0 shrink-0 grow-0 flex-col gap-2.5 ${surface.className} p-card text-ground ${className}`}
+      className={`box-border flex min-h-0 flex-col gap-2.5 ${surface.className} p-card text-ground ${className}`}
       data-component="contact-block"
       style={surface.style}
     >

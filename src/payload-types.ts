@@ -2042,24 +2042,32 @@ export interface Site {
   slug: string;
   siteType: 'main' | 'subsite';
   /**
-   * Produkční host; lokálně stačí ?site=slug.
+   * Parametr — web na hlavní doméně přes ?site=slug (např. nazemi.cz/?site=nanebi). Jen pro staging / přípravu; po zveřejnění nepřepínat sem. Žádné DNS navíc. Subdoména — kanonická adresa https://{subdoména}.nazemi.cz; po zapnutí výhradně tam, ?site= se přesměruje. Vyžaduje DNS + TLS + vhost. Vlastní doména — kanonická https://{vlastní-doména}; ?site= i subdoména se přesměrují. Vyžaduje DNS u registrátora + TLS + vhost.
+   */
+  hostingMode?: ('parameter' | 'subdomain' | 'domain') | null;
+  /**
+   * Jen štítek (např. nanebi) → nanebi.nazemi.cz. Ne celá URL. Povinné při režimu Subdoména.
    */
   subdomain?: string | null;
+  /**
+   * Hostname bez https:// (např. www.projekt.cz). Povinné při režimu Vlastní doména.
+   */
+  customDomain?: string | null;
   logo?: (number | null) | Media;
   /**
    * Stejné odsazení ze všech stran uvnitř loga v navigaci (px). 0 = žádné.
    */
   logoNavbarPadding?: number | null;
   /**
-   * Ikona v záložce prohlížeče a na ploše iOS. SVG + Apple Touch PNG 180×180 (čtverec, sky pozadí, značka beze změny tvaru).
+   * Ikona v záložce prohlížeče a na ploše iOS. SVG + Apple Touch PNG (čtverec).
    */
   favicon?: {
     /**
-     * Primární ikona — SVG se sky pozadím. Propojí se do <head> jako rel="icon".
+     * Primární ikona — SVG. Propojí se do <head> jako rel="icon".
      */
     icon?: (number | null) | Media;
     /**
-     * PNG 180×180 (sky pozadí) pro iOS. Propojí se jako rel="apple-touch-icon".
+     * Čtvercový PNG pro iOS (rel="apple-touch-icon"). Minimum 180×180; doporučeno 1024×1024 (Retina / vyšší hustota pixelů). Bez limitu nahrání nad 180 — klidně větší soubor.
      */
     appleTouchIcon?: (number | null) | Media;
   };
@@ -2478,6 +2486,71 @@ export interface Site {
      * Sekce lidí na stránce Kontakt.
      */
     lide?: boolean | null;
+  };
+  /**
+   * Volitelný přepis názvu a podnadpisu sekce jen na frontendu (H1, drobečky, vyhledávání). Prázdné = výchozí. Admin a URL beze změny.
+   */
+  collectionLabels?: {
+    aktuality?: {
+      /**
+       * Výchozí: Aktuality
+       */
+      label?: string | null;
+      /**
+       * Volitelný text přímo pod H1 na stránce výpisu.
+       */
+      subheadline?: string | null;
+    };
+    kalendar?: {
+      /**
+       * Výchozí: Kalendář
+       */
+      label?: string | null;
+      /**
+       * Volitelný text přímo pod H1 na stránce výpisu.
+       */
+      subheadline?: string | null;
+    };
+    projekty?: {
+      /**
+       * Výchozí: Projekty
+       */
+      label?: string | null;
+      /**
+       * Volitelný text přímo pod H1 na stránce výpisu.
+       */
+      subheadline?: string | null;
+    };
+    workshopy?: {
+      /**
+       * Výchozí: Workshopy
+       */
+      label?: string | null;
+      /**
+       * Volitelný text přímo pod H1 na stránce výpisu.
+       */
+      subheadline?: string | null;
+    };
+    publikace?: {
+      /**
+       * Výchozí: Publikace
+       */
+      label?: string | null;
+      /**
+       * Volitelný text přímo pod H1 na stránce výpisu.
+       */
+      subheadline?: string | null;
+    };
+    lide?: {
+      /**
+       * Výchozí: Lidé (Kontakt / /lide)
+       */
+      label?: string | null;
+      /**
+       * Volitelný text přímo pod H1 na stránce výpisu.
+       */
+      subheadline?: string | null;
+    };
   };
   searchFold?: string | null;
   updatedAt: string;
@@ -5095,8 +5168,8 @@ export interface FormBlockWorkshops {
  */
 export interface Lide {
   id: number;
+  _order?: string | null;
   image?: (number | null) | Media;
-  sortOrder?: number | null;
   name: string;
   /**
    * Vygeneruje se ze jména při prvním uložení. Veřejná stránka: /lide/{slug}.
@@ -6831,8 +6904,8 @@ export interface PublikaceSelect<T extends boolean = true> {
  * via the `definition` "lide_select".
  */
 export interface LideSelect<T extends boolean = true> {
+  _order?: T;
   image?: T;
-  sortOrder?: T;
   name?: T;
   slug?: T;
   role?: T;
@@ -7189,7 +7262,9 @@ export interface SitesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   siteType?: T;
+  hostingMode?: T;
   subdomain?: T;
+  customDomain?: T;
   logo?: T;
   logoNavbarPadding?: T;
   favicon?:
@@ -7314,6 +7389,46 @@ export interface SitesSelect<T extends boolean = true> {
         workshopy?: T;
         publikace?: T;
         lide?: T;
+      };
+  collectionLabels?:
+    | T
+    | {
+        aktuality?:
+          | T
+          | {
+              label?: T;
+              subheadline?: T;
+            };
+        kalendar?:
+          | T
+          | {
+              label?: T;
+              subheadline?: T;
+            };
+        projekty?:
+          | T
+          | {
+              label?: T;
+              subheadline?: T;
+            };
+        workshopy?:
+          | T
+          | {
+              label?: T;
+              subheadline?: T;
+            };
+        publikace?:
+          | T
+          | {
+              label?: T;
+              subheadline?: T;
+            };
+        lide?:
+          | T
+          | {
+              label?: T;
+              subheadline?: T;
+            };
       };
   searchFold?: T;
   updatedAt?: T;

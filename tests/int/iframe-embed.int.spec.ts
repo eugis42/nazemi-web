@@ -78,4 +78,18 @@ describe('resolveSafeIframeEmbed', () => {
       validateIframeEmbedSource('<script src="https://cdn.example/x.js"></script>'),
     ).not.toBe(true)
   })
+
+  it('rejects same-origin / media iframe src (sandbox escape)', () => {
+    expect(
+      resolveSafeIframeEmbed('https://novy.nazemi.cz/api/media/file/evil.svg'),
+    ).toBeNull()
+    expect(
+      resolveSafeIframeEmbed('https://nazemi.cz/api/media/file/x.html'),
+    ).toBeNull()
+    expect(
+      resolveSafeIframeEmbed('<iframe src="https://www.nazemi.cz/media/x.svg"></iframe>'),
+    ).toBeNull()
+    // Third-party still OK (no host allowlist).
+    expect(resolveSafeIframeEmbed('https://www.youtube.com/embed/abc')?.kind).toBe('iframe')
+  })
 })

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 
+import { sanitizeSvgElement } from '@/lib/sanitize-svg'
+
 /**
  * Homepage background for every site when `SiteShell` gets `backdrop`.
  *
@@ -26,10 +28,12 @@ const CRAWL_SWAP_MS = 8000
 const CRAWL_MORPH_MS = 2000
 /** One dash+gap cycle duration (ms) — higher = slower march. */
 const CRAWL_CYCLE_MS = 8000
-/** pathLength-normalized pattern: short dash, gap = half dash. */
-const CRAWL_PATH_LENGTH = 100
+/** pathLength-normalized pattern: short dash, gap = half dash.
+ * pathLength must be divisible by (dash+gap) so closed paths have no seam. */
 const CRAWL_DASH = 2
 const CRAWL_GAP = CRAWL_DASH / 2
+const CRAWL_PERIOD = CRAWL_DASH + CRAWL_GAP
+const CRAWL_PATH_LENGTH = CRAWL_PERIOD * 33 // 99
 
 function isSvgUrl(src: string) {
   return /\.svg([?#]|$)/i.test(src)
@@ -200,6 +204,13 @@ function settleStroke(el: SVGGeometryElement) {
  * Marching dashes on ~1/5 of strokes; swap random picks every CRAWL_SWAP_MS.
  * Enter/exit: gap morphs 0 ↔ CRAWL_GAP over CRAWL_MORPH_MS (solid ↔ dashed).
  * Skip when fewer than CRAWL_PER_LINES strokes.
+ *
+ * Seam notes:
+ * - pathLength stays for whole crawl (toggling snaps strokes).
+ * - butt caps while crawling: round + "dash 0" is offset-dependent → jump when
+ *   offset resets after gaps close.
+ * - morphOut keeps marching until gaps hit 0, then cancels (cancel while dashed
+ *   snapped dashoffset).
  */
 function startDashCrawl(shapes: SVGGeometryElement[]): () => void {
   const slots = Math.floor(shapes.length / CRAWL_PER_LINES)
@@ -210,76 +221,98 @@ function startDashCrawl(shapes: SVGGeometryElement[]): () => void {
   let timer: ReturnType<typeof setInterval> | undefined
   let stopped = false
   let chain: Promise<void> = Promise.resolve()
-  const period = CRAWL_DASH + CRAWL_GAP
   const dashSolid = `${CRAWL_DASH} 0`
   const dashFinal = `${CRAWL_DASH} ${CRAWL_GAP}`
 
-  const clearMarch = () => {
-    for (const anim of marchAnims) {
+  for (const el of shapes) {
+    el.setAttribute('pathLength', String(CRAWL_PATH_LENGTH))
+    if (el.dataset.crawlLinecap == null) {
+      el.dataset.crawlLinecap = el.getAttribute('stroke-linecap') ?? ''
+    }
+    el.setAttribute('stroke-linecap', 'butt')
+    el.style.strokeDasharray = dashSolid
+    el.style.strokeDashoffset = '0'
+  }
+
+  const commitAndCancel = (anims: Animation[]) => {
+    for (const anim of anims) {
       try {
+        anim.commitStyles()
         anim.cancel()
       } catch {
-        /* already ended */
+        try {
+          anim.cancel()
+        } catch {
+          /* already ended */
+        }
       }
     }
+  }
+
+  const clearMarch = () => {
+    commitAndCancel(marchAnims)
     marchAnims = []
   }
 
   const solidify = (els: SVGGeometryElement[]) => {
     for (const el of els) {
-      el.removeAttribute('pathLength')
-      el.style.strokeDasharray = 'none'
-      el.style.strokeDashoffset = ''
+      el.style.strokeDasharray = dashSolid
+      el.style.strokeDashoffset = '0'
     }
   }
 
-  const morphGap = (els: SVGGeometryElement[], from: string, to: string) => {
-    const anims = els.map((el) =>
-      el.animate([{ strokeDasharray: from }, { strokeDasharray: to }], {
+  const morphGap = async (els: SVGGeometryElement[], from: string, to: string) => {
+    const anims = els.map((el) => {
+      el.style.strokeDasharray = from
+      return el.animate([{ strokeDasharray: from }, { strokeDasharray: to }], {
         duration: CRAWL_MORPH_MS,
-        easing: 'ease-in-out',
+        easing: 'linear',
         fill: 'forwards',
-      }),
-    )
-    return Promise.all(anims.map((a) => a.finished.catch(() => undefined)))
+      })
+    })
+    await Promise.all(anims.map((a) => a.finished.catch(() => undefined)))
+    commitAndCancel(anims)
+    for (const el of els) {
+      el.style.strokeDasharray = to
+    }
   }
 
   const startMarch = (els: SVGGeometryElement[]) => {
     clearMarch()
     for (let i = 0; i < els.length; i++) {
       const el = els[i]!
-      el.style.strokeDasharray = dashFinal
-      // Alternate crawl direction when several lines dash at once.
-      const delta = i % 2 === 0 ? -period : period
+      // Don't touch dasharray — morph owns gap; setting dashFinal here flashed a frame.
+      const current = Number.parseFloat(el.style.strokeDashoffset || '0') || 0
+      const delta = i % 2 === 0 ? -CRAWL_PERIOD : CRAWL_PERIOD
       marchAnims.push(
-        el.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: delta }], {
-          duration: CRAWL_CYCLE_MS,
-          easing: 'linear',
-          iterations: Infinity,
-        }),
+        el.animate(
+          [{ strokeDashoffset: String(current) }, { strokeDashoffset: String(current + delta) }],
+          {
+            duration: CRAWL_CYCLE_MS,
+            easing: 'linear',
+            iterations: Infinity,
+          },
+        ),
       )
     }
   }
 
   const morphIn = async (els: SVGGeometryElement[]) => {
     for (const el of els) {
-      el.setAttribute('pathLength', String(CRAWL_PATH_LENGTH))
       el.style.strokeDashoffset = '0'
       el.style.strokeDasharray = dashSolid
     }
-    await morphGap(els, dashSolid, dashFinal)
-    if (stopped) return
+    // Crawl while gaps open — avoids a still→moving kick when march starts after morph.
     startMarch(els)
+    await morphGap(els, dashSolid, dashFinal)
   }
 
   const morphOut = async (els: SVGGeometryElement[]) => {
     if (!els.length) return
-    clearMarch()
-    for (const el of els) {
-      el.style.strokeDasharray = dashFinal
-    }
+    // Keep marching while gaps close so cancel doesn't snap mid-dash.
     await morphGap(els, dashFinal, dashSolid)
     if (stopped) return
+    clearMarch()
     solidify(els)
   }
 
@@ -303,7 +336,15 @@ function startDashCrawl(shapes: SVGGeometryElement[]): () => void {
     stopped = true
     if (timer != null) clearInterval(timer)
     clearMarch()
-    solidify(active)
+    for (const el of shapes) {
+      el.removeAttribute('pathLength')
+      el.style.strokeDasharray = 'none'
+      el.style.strokeDashoffset = ''
+      const prev = el.dataset.crawlLinecap
+      if (prev) el.setAttribute('stroke-linecap', prev)
+      else el.removeAttribute('stroke-linecap')
+      delete el.dataset.crawlLinecap
+    }
     active = []
   }
 }
@@ -451,6 +492,9 @@ export function HeroBackdrop({
         const svg = doc.documentElement
         if (!(svg instanceof SVGSVGElement) || doc.querySelector('parsererror')) {
           throw new Error('backdrop SVG parse failed')
+        }
+        if (!sanitizeSvgElement(svg)) {
+          throw new Error('backdrop SVG sanitize failed')
         }
 
         stopSvgFit = applyInlineSvgFit(svg, fitWidth)

@@ -114,7 +114,7 @@ function FilterToggleButton({
   const closeFaceRef = useRef<HTMLSpanElement>(null)
   const [stackWidth, setStackWidth] = useState<number | null>(null)
   const showActiveLabel = !open && activeCount > 0
-  const openLabel = showActiveLabel ? 'Aktivní filtry' : 'Filtrovat'
+  const openLabel = showActiveLabel ? 'Aktivní filtry' : 'Filtr'
   // Saans liga: "(1)" → ① — kill features + ZWSP (same as SearchResults counts)
   const openLabelNode = showActiveLabel ? (
     <>
@@ -126,9 +126,9 @@ function FilterToggleButton({
       </span>
     </>
   ) : (
-    'Filtrovat'
+    'Filtr'
   )
-  const openLabelSr = showActiveLabel ? `Aktivní filtry (${activeCount})` : 'Filtrovat'
+  const openLabelSr = showActiveLabel ? `Aktivní filtry (${activeCount})` : 'Filtr'
 
   const syncWidth = useCallback(() => {
     const active = open ? closeFaceRef.current : openFaceRef.current
@@ -188,10 +188,10 @@ function FilterToggleButton({
 
 /**
  * Primary chips stay visible (Vše / Nadcházející–Minulé).
- * Secondary sections collapse behind „Filtrovat“.
+ * Secondary sections collapse behind „Filtr“.
  */
 export function FilterBar({
-  ariaLabel = 'Filtrovat',
+  ariaLabel = 'Filtr',
   primary,
   sections = [],
   trailing,
@@ -199,7 +199,7 @@ export function FilterBar({
   ariaLabel?: string
   primary: FilterChip[]
   sections?: FilterSection[]
-  /** Extra controls next to Filtrovat (e.g. Pořadí). */
+  /** Extra controls next to Filtr (e.g. Pořadí). */
   trailing?: ReactNode
 }) {
   const visibleSections = sections.filter((section) => section.chips.length)
@@ -208,31 +208,24 @@ export function FilterBar({
     0,
   )
   const [open, setOpen] = useState(activeCount > 0)
-  const showTrailing = Boolean(trailing) || visibleSections.length > 0
 
   if (!primary.length && !visibleSections.length && !trailing) return null
 
   return (
     <div aria-label={ariaLabel} className="flex flex-col py-2" data-component="event-filter-bar">
       <div
-        className="flex flex-wrap items-center gap-2 sm:justify-between"
+        className="flex flex-wrap items-center gap-2"
         data-component="filter-bar-primary"
         role="toolbar"
       >
-        <div className="contents sm:flex sm:min-w-0 sm:flex-wrap sm:items-center sm:gap-2">
-          {primary.map(renderChip)}
-        </div>
-        {showTrailing ? (
-          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-            {trailing}
-            {visibleSections.length ? (
-              <FilterToggleButton
-                activeCount={activeCount}
-                open={open}
-                onToggle={() => setOpen((value) => !value)}
-              />
-            ) : null}
-          </div>
+        {primary.map(renderChip)}
+        {trailing}
+        {visibleSections.length ? (
+          <FilterToggleButton
+            activeCount={activeCount}
+            open={open}
+            onToggle={() => setOpen((value) => !value)}
+          />
         ) : null}
       </div>
 

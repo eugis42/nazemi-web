@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { AktualityHeroLivePreview, AktualityLivePreview, DocLivePreviewProvider } from '@/components/frontend/LivePreviewDetailViews'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import { assertCollectionEnabled, getCollectionLabel } from '@/lib/enabled-collections'
 import {
   draftFindOptions,
   getListingWhere,
@@ -90,7 +90,7 @@ export default async function NewsDetailPage({
         beforeMain={<AktualityHeroLivePreview />}
         breadcrumbs={[
           { href: withSiteQuery('/', site.slug), label: 'Domů' },
-          { href: withSiteQuery('/aktuality', site.slug), label: 'Aktuality' },
+          { href: withSiteQuery('/aktuality', site.slug), label: getCollectionLabel(site, 'aktuality') },
           { href: withSiteQuery(`/aktuality/${doc.slug}`, site.slug), label: doc.title },
         ]}
         editHref={editHref}

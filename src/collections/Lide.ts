@@ -17,6 +17,8 @@ import { slugify } from '@/lib/slug'
 export const Lide = {
   slug: 'lide',
   access: contentCollectionAccess,
+  /** Drag-and-drop list order per site (`_order`). */
+  orderable: true,
   admin: {
     baseFilter: getScopedBaseFilter(),
     defaultColumns: ['name', 'image', 'role', 'site', '_status'],
@@ -37,7 +39,7 @@ export const Lide = {
     image: true,
     site: true,
   },
-  defaultSort: 'name',
+  defaultSort: '_order',
   fields: [
     {
       name: 'image',
@@ -47,15 +49,6 @@ export const Lide = {
       filterOptions: imageUploadFilter,
       admin: {
         ...uploadPreviewListCellAdmin,
-        position: 'sidebar',
-      },
-    },
-    {
-      name: 'sortOrder',
-      type: 'number',
-      label: 'Pořadí',
-      defaultValue: 0,
-      admin: {
         position: 'sidebar',
       },
     },

@@ -211,13 +211,12 @@ function UploadImage({ node }: { node: SerializedUploadNode }) {
     (typeof node.fields?.alt === 'string' && node.fields.alt) ||
     mediaAlt(uploadDoc) ||
     ''
-  const url = mediaSizeURL(uploadDoc, 'large') || mediaURL(uploadDoc)
-  if (!url) return null
-
   if (!uploadDoc.mimeType?.startsWith('image')) {
+    const fileUrl = mediaURL(uploadDoc)
+    if (!fileUrl) return null
     return (
-      <a className="rt-link rt-link--file" href={url} rel="noopener noreferrer">
-        {uploadDoc.filename || url}
+      <a className="rt-link rt-link--file" href={fileUrl} rel="noopener noreferrer">
+        {uploadDoc.filename || fileUrl}
       </a>
     )
   }
@@ -229,6 +228,10 @@ function UploadImage({ node }: { node: SerializedUploadNode }) {
     typeof uploadDoc.width === 'number' && uploadDoc.width > 0 ? uploadDoc.width : null
   // Full-width mode: fill column but never upscale past original pixels.
   const capPx = effective === 'px' ? px : effective === 'auto' ? naturalWidth : null
+  // Prefer card (~1365) for body images; hero only when display cap is very wide.
+  const sizeName = capPx != null && capPx > 1400 ? 'hero' : 'card'
+  const url = mediaSizeURL(uploadDoc, sizeName) || mediaURL(uploadDoc)
+  if (!url) return null
 
   const style: CSSProperties | undefined =
     capPx != null
@@ -246,7 +249,9 @@ function UploadImage({ node }: { node: SerializedUploadNode }) {
         alt={alt}
         data-max-width={capPx ?? undefined}
         data-upload-w={effective === 'auto' ? undefined : effective}
+        decoding="async"
         height={uploadDoc.height ?? undefined}
+        loading="lazy"
         src={url}
         style={style}
         width={capPx ?? naturalWidth ?? undefined}

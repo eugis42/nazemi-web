@@ -12,6 +12,10 @@ import { EmptyState, Pagination } from '@/components/frontend/listing'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { hrefWith, withSiteQuery } from '@/lib/content'
 import { querySearchTerms } from '@/lib/czech-stem'
+import {
+  type EnabledCollectionKey,
+  getCollectionLabel,
+} from '@/lib/enabled-collections'
 import { getPayloadClient, resolveSiteFromCurrentRequest } from '@/lib/frontend'
 import { buildPageMetadata } from '@/lib/metadata'
 import { keywordsFromPathname } from '@/lib/not-found-search'
@@ -102,6 +106,10 @@ export default async function NotFound() {
   const current = { q: q || undefined }
   const typeChips = SEARCH_TYPE_FILTERS.map((item) => {
     const count = countByType.get(item.value) ?? 0
+    const label =
+      item.value && item.value !== 'stranky'
+        ? getCollectionLabel(site, item.value as EnabledCollectionKey)
+        : item.label
     return {
       active: !item.value,
       collection: item.value,
@@ -113,7 +121,7 @@ export default async function NotFound() {
         { page: undefined, type: item.value || undefined },
         site.slug,
       ),
-      label: item.label,
+      label,
     }
   })
 

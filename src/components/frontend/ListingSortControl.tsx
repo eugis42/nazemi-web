@@ -12,7 +12,7 @@ export type ListingSortOption = {
 
 /**
  * Sort control — icon + current order label; native `<select>` for the menu.
- * Sits next to Filtrovat on listing toolbars.
+ * Sits next to Filtr on listing toolbars.
  */
 export function ListingSortControl({
   current,

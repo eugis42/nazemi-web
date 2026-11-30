@@ -80,8 +80,8 @@ const MEDIA_ALT: Record<string, string> = {
   'event-body.jpg': 'Fotografie z předchozího ročníku Nerůstové akademie',
   'logo-nazemi.svg': 'Logo NaZemi',
   'logo-subsite.svg': 'Logo NaZemi Brno',
-  'favicon.svg': 'Favicon NaZemi (SVG)',
-  'apple-touch-icon.png': 'Apple Touch Icon NaZemi',
+  'favicon-nazemi.svg': 'Favicon NaZemi (SVG)',
+  'apple-touch-nazemi.png': 'Apple Touch Icon NaZemi',
   'icon-32.png': 'Favicon NaZemi 32×32',
   'svg/hero-backdrop.svg': 'Pozadí homepage — vlna',
   'news-1.jpg': 'Nová kniha z dílny Nerůstu',
@@ -163,8 +163,8 @@ const seed = async () => {
       mediaFor('news-2.jpg'),
       mediaFor('event-body.jpg'),
       mediaFor('svg/hero-backdrop.svg'),
-      mediaFor('favicon.svg'),
-      mediaFor('apple-touch-icon.png'),
+      mediaFor('favicon-nazemi.svg'),
+      mediaFor('apple-touch-nazemi.png'),
     ])
 
   const demoProseOptions = { uploadId: demoProseImage.id }
@@ -321,6 +321,7 @@ const seed = async () => {
       sharingImage: brnoSharing.id,
       siteType: 'subsite',
       slug: 'brno',
+      hostingMode: 'parameter',
       socialLinks: [{ network: 'Facebook', url: 'https://facebook.com/nazemibrno' }],
       subdomain: 'brno',
     },
@@ -608,7 +609,7 @@ const seed = async () => {
   }
 
   // -------------------------------------------------------------------- lidé
-  for (const [index, member] of teamMembers.entries()) {
+  for (const member of teamMembers) {
     const image = member.image ? await mediaFor(member.image, `Portrét ${member.name}`) : null
 
     await upsertByField({
@@ -622,7 +623,6 @@ const seed = async () => {
         role: member.role,
         site: mainSite.id,
         slug: slugifyCs(member.name),
-        sortOrder: index + 1,
       },
       field: 'slug',
       payload,

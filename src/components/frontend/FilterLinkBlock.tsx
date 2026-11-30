@@ -2,6 +2,11 @@ import Link from 'next/link'
 
 import { FilterIcon } from '@/components/frontend/icons'
 import { hrefWith } from '@/lib/content'
+import {
+  type EnabledCollectionKey,
+  getCollectionLabel,
+} from '@/lib/enabled-collections'
+import type { Site } from '@/payload-types'
 
 export type FilterLinkTarget =
   | 'kalendar'
@@ -21,18 +26,18 @@ export type FilterLinkBlockData = {
 
 const TARGET_META: Record<
   FilterLinkTarget,
-  { collectionLabel: string; param: string; path: string }
+  { collectionKey: EnabledCollectionKey; param: string; path: string }
 > = {
-  kalendar: { collectionLabel: 'Kalendář', param: 'tag', path: '/kalendar' },
-  aktuality: { collectionLabel: 'Aktuality', param: 'tag', path: '/aktuality' },
-  'workshopy-topic': { collectionLabel: 'Workshopy', param: 'topic', path: '/workshopy' },
+  kalendar: { collectionKey: 'kalendar', param: 'tag', path: '/kalendar' },
+  aktuality: { collectionKey: 'aktuality', param: 'tag', path: '/aktuality' },
+  'workshopy-topic': { collectionKey: 'workshopy', param: 'topic', path: '/workshopy' },
   'workshopy-audience': {
-    collectionLabel: 'Workshopy',
+    collectionKey: 'workshopy',
     param: 'audience',
     path: '/workshopy',
   },
-  'publikace-type': { collectionLabel: 'Publikace', param: 'filter', path: '/publikace' },
-  'publikace-topic': { collectionLabel: 'Publikace', param: 'topic', path: '/publikace' },
+  'publikace-type': { collectionKey: 'publikace', param: 'filter', path: '/publikace' },
+  'publikace-topic': { collectionKey: 'publikace', param: 'topic', path: '/publikace' },
 }
 
 function taxonomyDoc(value: unknown): { slug: string; title: string } | null {
@@ -58,9 +63,12 @@ function resolveTaxonomy(
  */
 export function FilterLinkBlockView({
   block,
+  site,
   siteSlug = '',
 }: {
   block: FilterLinkBlockData
+  /** When set, uses Funkcionalita → Názvy sekcí na webu. */
+  site?: Pick<Site, 'collectionLabels'> | null
   siteSlug?: string
 }) {
   const target =
@@ -74,7 +82,8 @@ export function FilterLinkBlockView({
   if (!tax) return null
 
   const href = hrefWith(meta.path, {}, { [meta.param]: tax.slug }, siteSlug)
-  const label = `${meta.collectionLabel}: ${tax.title}`
+  const collectionLabel = getCollectionLabel(site, meta.collectionKey)
+  const label = `${collectionLabel}: ${tax.title}`
 
   return (
     <Link

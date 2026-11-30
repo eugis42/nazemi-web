@@ -13,6 +13,7 @@ import {
 
 import { CheckIcon } from '@/components/frontend/icons'
 import { TagGroup } from '@/components/frontend/ui'
+import { hrefFormatError } from '@/fields/validateHref'
 import { FORM_HONEYPOT_NAME } from '@/lib/form-bot-guard'
 import type { FormDoc, FormFieldBlock } from '@/lib/form-types'
 import { MAIN_SITE_SLUG } from '@/lib/site-context'
@@ -141,7 +142,10 @@ function redirectHref(form: FormDoc, siteSlug: string): string | null {
   const redirect = form.redirect
   if (!redirect) return null
   if (redirect.type === 'custom' && typeof redirect.url === 'string' && redirect.url.trim()) {
-    return redirect.url.trim()
+    const url = redirect.url.trim()
+    // M7: block javascript: / open redirects outside relative|http(s)|mailto|tel.
+    if (hrefFormatError(url)) return null
+    return url
   }
   const ref = redirect.reference
   if (!ref || typeof ref !== 'object') return null

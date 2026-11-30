@@ -5,7 +5,11 @@ import { EventCard } from '@/components/frontend/cards'
 import { EmptyState, FilterBar, Pagination, type FilterChip } from '@/components/frontend/listing'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { hrefWith, queryList, toggleQueryValue, withSiteQuery } from '@/lib/content'
-import { assertCollectionEnabled } from '@/lib/enabled-collections'
+import {
+  assertCollectionEnabled,
+  getCollectionLabel,
+  getCollectionSubheadline,
+} from '@/lib/enabled-collections'
 import {
   findTaxonomyBySlugs,
   findUsedRelationIds,
@@ -28,7 +32,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
-  return buildPageMetadata({ doc: { title: 'Kalendář' }, path: '/kalendar', site })
+  return buildPageMetadata({
+    doc: { title: getCollectionLabel(site, 'kalendar') },
+    path: '/kalendar',
+    site,
+  })
 }
 
 export default async function EventsPage({
@@ -46,6 +54,8 @@ export default async function EventsPage({
   const query = await searchParams
   const site = await resolveSiteFromCurrentRequest(query.site)
   assertCollectionEnabled(site, 'kalendar')
+  const label = getCollectionLabel(site, 'kalendar')
+  const subheadline = getCollectionSubheadline(site, 'kalendar')
   const payload = await getPayloadClient()
   const page = Math.max(1, Number(query.page) || 1)
   const past = query.time === 'past'
@@ -140,13 +150,13 @@ export default async function EventsPage({
     {
       active: !past,
       href: hrefWith('/kalendar', current, { page: undefined, time: undefined }, site.slug),
-      label: 'Nadcházející události',
+      label: 'Nadcházející',
       solid: true,
     },
     {
       active: past,
       href: hrefWith('/kalendar', current, { page: undefined, time: 'past' }, site.slug),
-      label: 'Minulé události',
+      label: 'Minulé',
       solid: true,
     },
   ]
@@ -186,7 +196,7 @@ export default async function EventsPage({
     <SiteShell
       breadcrumbs={[
         { href: withSiteQuery('/', site.slug), label: 'Domů' },
-        { href: withSiteQuery('/kalendar', site.slug), label: 'Kalendář' },
+        { href: withSiteQuery('/kalendar', site.slug), label },
       ]}
       mainClassName="pt-content-top"
       site={site}
@@ -194,7 +204,10 @@ export default async function EventsPage({
     >
       <div className="container section-stack">
         <section className="flex flex-col gap-grid" data-block="calendar">
-          <h1 className="text-display text-ground">Kalendář</h1>
+          <h1 className="text-display text-ground">{label}</h1>
+          {subheadline ? (
+            <p className="w-full max-w-[874px] text-body-inter text-ground/80">{subheadline}</p>
+          ) : null}
           {workshopTitle ? (
             <p className="text-body-inter">
               Termíny workshopu <strong>{workshopTitle}</strong>{' '}
@@ -207,7 +220,7 @@ export default async function EventsPage({
             </p>
           ) : null}
           <FilterBar
-            ariaLabel="Filtrovat události"
+            ariaLabel={`Filtr ${label}`}
             primary={timeChips}
             sections={[
               { label: 'Téma', chips: tagChips },

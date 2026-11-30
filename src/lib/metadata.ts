@@ -89,9 +89,16 @@ function faviconIcons(site: Site): Metadata['icons'] {
   const iconMime = iconMedia?.mimeType || undefined
   const iconIsSvg = iconMime?.includes('svg') || iconUrl?.endsWith('.svg')
 
+  const appleW = appleMedia?.width
+  const appleH = appleMedia?.height
+  const appleSizes =
+    typeof appleW === 'number' && typeof appleH === 'number' && appleW > 0 && appleH > 0
+      ? `${appleW}x${appleH}`
+      : '1024x1024'
+
   return {
     apple: appleUrl
-      ? [{ url: appleUrl, sizes: '180x180', type: 'image/png' }]
+      ? [{ url: appleUrl, sizes: appleSizes, type: 'image/png' }]
       : [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     icon: iconUrl
       ? [

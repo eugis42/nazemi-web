@@ -11,6 +11,10 @@ import { EmptyState, Pagination } from '@/components/frontend/listing'
 import { SiteShell } from '@/components/frontend/SiteShell'
 import { hrefWith, withSiteQuery } from '@/lib/content'
 import { querySearchTerms } from '@/lib/czech-stem'
+import {
+  type EnabledCollectionKey,
+  getCollectionLabel,
+} from '@/lib/enabled-collections'
 import { getPayloadClient, resolveSiteFromCurrentRequest } from '@/lib/frontend'
 import { buildPageMetadata } from '@/lib/metadata'
 
@@ -134,6 +138,10 @@ export default async function SearchPage({
 
   const typeChips = SEARCH_TYPE_FILTERS.map((item) => {
     const count = countByType.get(item.value) ?? 0
+    const label =
+      item.value && item.value !== 'stranky'
+        ? getCollectionLabel(site, item.value as EnabledCollectionKey)
+        : item.label
     return {
       active: item.value === type || (!type && !item.value),
       collection: item.value,
@@ -148,7 +156,7 @@ export default async function SearchPage({
         },
         site.slug,
       ),
-      label: item.label,
+      label,
     }
   })
 

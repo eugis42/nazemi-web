@@ -8,6 +8,7 @@ import type { Site } from '@/payload-types'
 import { useOpenForm } from '@/components/frontend/FormModalProvider'
 import { CaretDownIcon, CaretRightIcon, SearchIcon } from '@/components/frontend/icons'
 import { withSiteQuery } from '@/lib/content'
+import type { SiteHrefContext } from '@/lib/site-hosting'
 import type { MenuItem } from '@/lib/menu'
 import { resolveMenuItem } from '@/lib/menu'
 import type { ResolvedNavTarget } from '@/lib/nav-target'
@@ -157,13 +158,13 @@ function navLinkAttrs(active: boolean) {
     : {}
 }
 
-function SearchButton({ siteSlug }: { siteSlug: string }) {
+function SearchButton({ siteHref }: { siteHref: SiteHrefContext }) {
   return (
     <a
       aria-label="Vyhledávání"
       className="btn-search"
       data-component="search-button"
-      href={withSiteQuery('/hledat', siteSlug)}
+      href={withSiteQuery('/hledat', siteHref)}
     >
       <SearchIcon />
     </a>
@@ -177,7 +178,7 @@ export function SiteHeader({
   mainMenu,
   secondaryMenu,
   siteName,
-  siteSlug,
+  siteHref,
 }: {
   logoAlt?: string
   logoNavbarPadding?: number | null
@@ -185,7 +186,7 @@ export function SiteHeader({
   mainMenu?: MenuItem[] | null
   secondaryMenu?: SecondaryItem[] | null
   siteName: string
-  siteSlug: string
+  siteHref: SiteHrefContext
 }) {
   const headerRef = useRef<HTMLElement>(null)
   const mainMenuRef = useRef<HTMLDivElement>(null)
@@ -402,7 +403,7 @@ export function SiteHeader({
             setClosingSubmenu(null)
             setOpenSubmenu(index)
           }}
-          siteSlug={siteSlug}
+          siteHref={siteHref}
         />
       )
     })
@@ -426,7 +427,7 @@ export function SiteHeader({
                 aria-label={`${siteName} — domů`}
                 className="inline-block shrink-0"
                 data-component="logo"
-                href={withSiteQuery('/', siteSlug)}
+                href={withSiteQuery('/', siteHref)}
                 onClick={closeNav}
               >
                 {logoUrl ? (
@@ -455,7 +456,7 @@ export function SiteHeader({
             </div>
 
             <div className="ms-auto flex shrink-0 items-center gap-2.5 lg:hidden">
-              <SearchButton siteSlug={siteSlug} />
+              <SearchButton siteHref={siteHref} />
               <button
                 aria-controls="site-nav"
                 aria-expanded={isOpen}
@@ -513,7 +514,7 @@ export function SiteHeader({
                       <MenuTargetLink
                         key={menuTargetKey(resolved, index)}
                         onNavigate={closeNav}
-                        siteSlug={siteSlug}
+                        siteHref={siteHref}
                         target={resolved}
                       />
                     )
@@ -524,7 +525,7 @@ export function SiteHeader({
           </div>
 
           <div className="hidden shrink-0 lg:flex lg:items-center" data-component="header-search">
-            <SearchButton siteSlug={siteSlug} />
+            <SearchButton siteHref={siteHref} />
           </div>
         </div>
       </div>
@@ -535,13 +536,13 @@ export function SiteHeader({
 function MenuTargetLink({
   className = '',
   onNavigate,
-  siteSlug,
+  siteHref,
   target,
   ...activeAttrs
 }: {
   className?: string
   onNavigate?: () => void
-  siteSlug: string
+  siteHref: SiteHrefContext
   target: ResolvedNavTarget | null
 } & Record<string, unknown>) {
   const openForm = useOpenForm()
@@ -591,7 +592,7 @@ function MenuTargetLink({
     <Link
       className={className}
       data-component="nav-link"
-      href={withSiteQuery(href, siteSlug)}
+      href={withSiteQuery(href, siteHref)}
       onClick={onNavigate}
       {...attrs}
     >
@@ -608,7 +609,7 @@ function NavItem({
   onCloseNav,
   onCloseSubmenu,
   onOpenSubmenu,
-  siteSlug,
+  siteHref,
 }: {
   closing: boolean
   index: number
@@ -618,7 +619,7 @@ function NavItem({
   onCloseNav: () => void
   onCloseSubmenu: () => void
   onOpenSubmenu: () => void
-  siteSlug: string
+  siteHref: SiteHrefContext
 }) {
   const pathname = usePathname()
   const openForm = useOpenForm()
@@ -642,7 +643,7 @@ function NavItem({
         className={className}
         key={child.key}
         onNavigate={onCloseNav}
-        siteSlug={siteSlug}
+        siteHref={siteHref}
         target={child.target}
         {...(child.target.kind === 'link'
           ? navLinkAttrs(isActiveHref(pathname, child.target.href))
@@ -655,7 +656,7 @@ function NavItem({
     return (
       <MenuTargetLink
         onNavigate={onCloseNav}
-        siteSlug={siteSlug}
+        siteHref={siteHref}
         target={resolved}
         {...activeAttrs}
       />
@@ -664,7 +665,7 @@ function NavItem({
 
   // Parent with children must be a real href (forms can't own a submenu).
   const parentHref =
-    resolved.kind === 'link' ? withSiteQuery(resolved.href, siteSlug) : '#'
+    resolved.kind === 'link' ? withSiteQuery(resolved.href, siteHref) : '#'
   const panelOpen = isSubmenuOpen || closing
 
   return (
