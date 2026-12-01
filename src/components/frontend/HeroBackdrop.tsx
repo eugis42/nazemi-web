@@ -92,8 +92,10 @@ function applyInlineSvgFit(svg: SVGSVGElement, fitWidth: boolean): () => void {
   svg.setAttribute('role', 'presentation')
   svg.setAttribute('aria-hidden', 'true')
   svg.setAttribute('focusable', 'false')
-  // non-scaling-stroke applied after line-draw — during dash anim it skews
-  // dashoffset vs path length (main closed paths → start stub / end gap).
+  // Keep stroke at screen px (matches site border-2) from first paint — including
+  // during line-draw. Crawl already ran with non-scaling; deferring only made the
+  // draw phase look fat then jump thin when vector-effect finally applied.
+  applyNonScalingStroke(svg)
 
   const desktopMq = window.matchMedia('(min-width: 1024px)')
 
@@ -376,7 +378,6 @@ function runLineDraw(svg: SVGSVGElement, reduceMotion: boolean) {
   })
 
   if (!shapes.length) {
-    applyNonScalingStroke(svg)
     return () => undefined
   }
 
@@ -384,7 +385,6 @@ function runLineDraw(svg: SVGSVGElement, reduceMotion: boolean) {
     for (const el of shapes) {
       settleStroke(el)
     }
-    applyNonScalingStroke(svg)
     return () => undefined
   }
 
@@ -431,7 +431,6 @@ function runLineDraw(svg: SVGSVGElement, reduceMotion: boolean) {
 
   void Promise.all(animations.map((a) => a.finished.catch(() => undefined))).then(() => {
     if (drawCancelled) return
-    applyNonScalingStroke(svg)
     stopCrawl = startDashCrawl(shapes)
   })
 
@@ -449,7 +448,6 @@ function runLineDraw(svg: SVGSVGElement, reduceMotion: boolean) {
       }
     }
     for (const el of ordered) settleStroke(el)
-    applyNonScalingStroke(svg)
   }
 }
 
