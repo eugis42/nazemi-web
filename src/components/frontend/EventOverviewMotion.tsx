@@ -3,8 +3,8 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 
 /**
- * Sticky bar + size media to text-column height on lg+, keeping the image’s
- * natural aspect ratio (width = height × AR, capped at 50% of row).
+ * Sticky bar + size cover to text-column height on lg+ as a 1:1 square.
+ * Side = min(text column height, 50% row) — image shrinks to text, keeps 1:1.
  */
 export function EventOverviewMotion({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
@@ -38,26 +38,16 @@ export function EventOverviewMotion({ children }: { children: ReactNode }) {
       lastKey = ''
     }
 
-    function imageAspect(): number {
-      if (!img) return 1
-      const w = img.naturalWidth
-      const h = img.naturalHeight
-      if (w > 0 && h > 0) return w / h
-      // Fallback until decode: prefer landscape-ish card AR.
-      return 16 / 9
-    }
-
     function applyMediaSize(bodyHeight: number) {
       if (!media || bodyHeight <= 0) return
-      const ar = imageAspect()
       const row = media.parentElement
       const maxW = row ? Math.floor(row.getBoundingClientRect().width * 0.5) : Number.POSITIVE_INFINITY
-      const width = Math.min(Math.round(bodyHeight * ar), maxW)
-      const height = Math.round(bodyHeight)
-      const key = `${width}x${height}`
+      // 1:1: when text column taller than half-row, shrink both axes together.
+      const side = Math.min(Math.round(bodyHeight), maxW)
+      const key = `${side}x${side}`
       if (key === lastKey) return
-      media.style.width = `${width}px`
-      media.style.height = `${height}px`
+      media.style.width = `${side}px`
+      media.style.height = `${side}px`
       lastKey = key
     }
 

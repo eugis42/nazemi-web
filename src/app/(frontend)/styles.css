@@ -1228,12 +1228,12 @@
   /*
    * Event hero media beside text.
    * Mobile: full-width square.
-   * lg+: height follows text column (JS); width = height × image AR (≤50%).
-   * Fallback before JS: 16:9 ≤50% (not a tall forced square).
+   * lg+: JS sets 1:1 side = min(text height, 50% row); text column drives header height.
+   * Source = uncropped `large`; object-cover fills 1:1 slot (focal via mediaFocalStyle).
    */
   .event-overview-media {
     @apply relative aspect-square w-full min-h-0 min-w-0 shrink-0 overflow-hidden bg-ground;
-    @apply lg:aspect-video lg:w-[min(50%,28rem)] lg:max-w-[50%] lg:shrink-0 lg:grow-0;
+    @apply lg:max-w-[50%] lg:shrink-0 lg:grow-0 lg:basis-auto;
 
     img {
       @apply absolute inset-0 size-full object-cover;

@@ -18,8 +18,8 @@ const webp = (quality: number) =>
  * - card      — landscape listing cards / news heroes (~16:9)
  * - landscape — workshop cards (aspect-4/3)
  * - portrait  — publication covers (aspect-2/3)
- * - hero      — page headers, event overview, homepage backdrop
- * - large     — full-frame (gallery / lightbox): max 2400×2400, no crop
+ * - hero      — wide page headers / homepage backdrop (16:9 cover)
+ * - large     — full-frame (gallery, event overview 1:1): max 2400×2400, no crop
  *
  * Cropped sizes use `fit: 'cover'` + admin focal point.
  * `large` uses `fit: 'inside'` so the whole image stays visible.

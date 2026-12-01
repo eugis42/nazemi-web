@@ -178,14 +178,15 @@ export function EventOverview({ item, siteSlug }: { item: Kalendar; siteSlug: st
           className="container max-sm:px-0"
           data-event-overview-hero
         >
-          <div className="flex flex-col border-x-2 border-b-2 border-solid border-ground max-sm:border-x-0 lg:flex-row lg:items-stretch">
+          <div className="flex flex-col border-x-2 border-b-2 border-solid border-ground max-sm:border-x-0 lg:flex-row lg:items-start">
             <div className="event-overview-media">
-              {cover && mediaSizeURL(cover, 'hero') ? (
+              {/* `large` = fit inside, no crop. `hero` is 16:9 cover — wrong for 1:1 slot. */}
+              {cover && mediaSizeURL(cover, 'large') ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     alt={mediaAlt(cover, item.title)}
-                    src={mediaSizeURL(cover, 'hero') || ''}
+                    src={mediaSizeURL(cover, 'large') || ''}
                     style={mediaFocalStyle(cover)}
                   />
                   <MediaAuthorshipTag authorship={mediaAuthorship(cover)} large />
