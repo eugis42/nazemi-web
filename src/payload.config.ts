@@ -64,11 +64,35 @@ if (payloadSecret.length < 32) {
 
 const publicServerUrl = process.env.NEXT_PUBLIC_SERVER_URL?.trim() || ''
 
+/** Origins allowed to use cookie auth (POST/PATCH). sanitize also pushes serverURL. */
+function csrfOrigins(serverUrl: string): string[] {
+  if (!serverUrl) return []
+  let host: string
+  try {
+    host = new URL(serverUrl).host
+  } catch {
+    return [serverUrl]
+  }
+  const apex = host.replace(/^www\./, '')
+  const origins = new Set<string>([
+    `https://${apex}`,
+    `https://www.${apex}`,
+    // Sub-sites (hostingMode=subdomain) post from their own Origin.
+    `https://nanebi.${apex}`,
+    `https://flowmakers.${apex}`,
+  ])
+  // Keep legacy staging origin during cutover if still baked somewhere.
+  if (apex === 'nazemi.cz') origins.add('https://novy.nazemi.cz')
+  return [...origins]
+}
+
 export default buildConfig({
   // Legacy blocks kept out of the Add Block drawer but still resolvable in admin.
   blocks: legacyBlocks,
   // Public URL in production (cookies / absolute URLs). Local: leave unset.
   serverURL: publicServerUrl || undefined,
+  // Cookie JWT ignored on mutating requests when Origin ∉ csrf → logout/save 403/400.
+  csrf: csrfOrigins(publicServerUrl),
   email: smtpHost
     ? nodemailerAdapter({
         defaultFromAddress: process.env.SMTP_FROM || 'web@nazemi.cz',
@@ -80,7 +104,7 @@ export default buildConfig({
           // Gmail rejects EHLO without a FQDN; os.hostname() on this VPS is "vps".
           name:
             process.env.NEXT_PUBLIC_SERVER_URL?.replace(/^https?:\/\//, '').split('/')[0] ||
-            'novy.nazemi.cz',
+            'nazemi.cz',
           requireTLS: smtpPort !== 465,
           secure: smtpPort === 465,
         },

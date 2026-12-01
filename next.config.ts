@@ -37,7 +37,8 @@ const nextConfig: NextConfig = {
   experimental: {
     ...(lowmem ? { cpus: 1 } : {}),
     serverActions: {
-      allowedOrigins: ['nazemi.localhost', 'localhost:4100'],
+      // Prod apex/www + local portless. Stale proxy hosts normalized in start-standalone.
+      allowedOrigins: ['nazemi.cz', 'www.nazemi.cz', 'nazemi.localhost', 'localhost:4100'],
     },
   },
   async headers() {

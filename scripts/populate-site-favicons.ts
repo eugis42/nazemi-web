@@ -54,19 +54,12 @@ async function main() {
       icon: icon.id,
     }
 
+    // draft:false alone does not flip _status — set published explicitly
     await payload.update({
       id: site.id,
       collection: 'sites',
-      data: { favicon },
+      data: { _status: 'published', favicon },
       draft: false,
-      overrideAccess: true,
-    })
-
-    await payload.update({
-      id: site.id,
-      collection: 'sites',
-      data: { favicon },
-      draft: true,
       overrideAccess: true,
     })
 

@@ -53,22 +53,17 @@ async function main() {
   if (!site) throw new Error('Site slug=nanebi not found')
 
   const data = {
+    _status: 'published' as const,
     logo: logo.id,
     primaryColor: PRIMARY,
   }
 
+  // draft:false alone does not flip _status — set published explicitly
   await payload.update({
     id: site.id,
     collection: 'sites',
     data,
     draft: false,
-    overrideAccess: true,
-  })
-  await payload.update({
-    id: site.id,
-    collection: 'sites',
-    data,
-    draft: true,
     overrideAccess: true,
   })
 
