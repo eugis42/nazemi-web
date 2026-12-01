@@ -124,7 +124,7 @@ export function HeroBlock({
               action.label ? (
                 <FormOrLinkButton
                   backgroundColor={action.backgroundColor}
-                  className="px-6 py-1.5 ![font-size:var(--text-section-title)] leading-none"
+                  className="px-6 py-1.5 !text-[20px] leading-none"
                   external={action.external}
                   formId={action.formId}
                   formTitle={action.formTitle}
