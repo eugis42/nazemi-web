@@ -47,6 +47,26 @@ export default function RootLayout(props: { children: React.ReactNode }) {
           rel="preload"
           type="font/woff2"
         />
+        {/* Matomo */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+  var _paq = window._paq = window._paq || [];
+  /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+  _paq.push(["setCookieDomain", "*.nazemi.cz"]);
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u="https://analytics.nazemi.cz/";
+    _paq.push(['setTrackerUrl', u+'matomo.php']);
+    _paq.push(['setSiteId', '2']);
+    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+    g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+  })();
+`,
+          }}
+        />
+        {/* End Matomo Code */}
       </head>
       <body>{children}</body>
     </html>
