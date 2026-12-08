@@ -92,5 +92,9 @@ export const ShowOnMainSiteField: CheckboxFieldClientComponent = (props) => {
 
   if (visibility !== 'shown') return null
 
-  return <CheckboxField {...props} />
+  return (
+    <div data-tour="doc-show-on-main">
+      <CheckboxField {...props} />
+    </div>
+  )
 }

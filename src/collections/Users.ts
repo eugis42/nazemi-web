@@ -52,6 +52,18 @@ export const Users: CollectionConfig = {
       },
       saveToJWT: true,
     },
+    // Below profile fields, above Payload Settings — personal account action only.
+    {
+      name: 'adminTourRestart',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/AccountHelpSettings#AccountHelpSettingsField',
+        },
+        disableListColumn: true,
+      },
+      label: 'Tutorial',
+    },
   ],
   labels: {
     plural: 'Uživatelé',

@@ -5114,6 +5114,9 @@ export interface Form {
     } | null;
     url?: string | null;
   };
+  /**
+   * Bez vyplněných příjemců se po odeslání formuláře neodešle žádný e-mail — odpověď se jen uloží. Proměnné v předmětu/těle: {{siteName}}, {{formTitle}}, {{*:table}}.
+   */
   emails?:
     | {
         emailTo?: string | null;

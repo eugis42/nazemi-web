@@ -38,6 +38,7 @@ import { BlocksFieldHidePageIntro as BlocksFieldHidePageIntro_4443fbdb85b5e1c48b
 import { BlocksRowLabel as BlocksRowLabel_d1c38645dcd6afd2d3df31c0c12c9000 } from '../../../components/admin/BlocksRowLabel'
 import { IsHomepageField as IsHomepageField_5f70d304fa48026d0052aa03b58985fb } from '../../../components/admin/IsHomepageField'
 import { StatusCell as StatusCell_4da1f90de99340c8531cff72a46c36b2 } from '../../../components/admin/StatusCell'
+import { DocTourAnchors as DocTourAnchors_613a425d64ee11411b2a3655072cf182 } from '../../../components/admin/DocTourAnchors'
 import { TagsListCell as TagsListCell_5e5b7a5167e2f886afb9fc368ad1f9d4 } from '../../../components/admin/TagsListCell'
 import { ShowOnMainSiteField as ShowOnMainSiteField_d07fa496e44502b22ce68006b8169c4f } from '../../../components/admin/ShowOnMainSiteField'
 import { UploadPreviewCell as UploadPreviewCell_010a4787e181865d3ff8fbabde563dcf } from '../../../components/admin/UploadPreviewCell'
@@ -51,9 +52,11 @@ import { RedirectToSiteSettings_paticka as RedirectToSiteSettings_paticka_36effb
 import { AdditionalColorRowLabel as AdditionalColorRowLabel_1c99f761c6c54a6576ad3792822d3518 } from '../../../components/admin/AdditionalColorRowLabel'
 import { MenuTreeField as MenuTreeField_09fe7a88de3a4ab27bf379056d54fce4 } from '../../../components/admin/MenuTreeField'
 import { SitesEditTabFocus as SitesEditTabFocus_dfeeb06dce6155f560469ce716013bac } from '../../../components/admin/SitesEditTabFocus'
+import { AccountHelpSettingsField as AccountHelpSettingsField_f4cd333cb6f73b8dfa24cfd5ead16416 } from '../../../components/admin/AccountHelpSettings'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { SiteContextNav as SiteContextNav_793846094abe2715c1f0d78d8e6b23d7 } from '../../../components/admin/SiteContextNav'
+import { AdminHelpProvider as AdminHelpProvider_6b82c5a269aacd04ce02a6cbd39cd8e3 } from '../../../components/admin/AdminHelpProvider'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -98,6 +101,7 @@ export const importMap = {
   "/components/admin/BlocksRowLabel#BlocksRowLabel": BlocksRowLabel_d1c38645dcd6afd2d3df31c0c12c9000,
   "/components/admin/IsHomepageField#IsHomepageField": IsHomepageField_5f70d304fa48026d0052aa03b58985fb,
   "/components/admin/StatusCell#StatusCell": StatusCell_4da1f90de99340c8531cff72a46c36b2,
+  "/components/admin/DocTourAnchors#DocTourAnchors": DocTourAnchors_613a425d64ee11411b2a3655072cf182,
   "/components/admin/TagsListCell#TagsListCell": TagsListCell_5e5b7a5167e2f886afb9fc368ad1f9d4,
   "/components/admin/ShowOnMainSiteField#ShowOnMainSiteField": ShowOnMainSiteField_d07fa496e44502b22ce68006b8169c4f,
   "/components/admin/UploadPreviewCell#UploadPreviewCell": UploadPreviewCell_010a4787e181865d3ff8fbabde563dcf,
@@ -111,8 +115,10 @@ export const importMap = {
   "/components/admin/AdditionalColorRowLabel#AdditionalColorRowLabel": AdditionalColorRowLabel_1c99f761c6c54a6576ad3792822d3518,
   "/components/admin/MenuTreeField#MenuTreeField": MenuTreeField_09fe7a88de3a4ab27bf379056d54fce4,
   "/components/admin/SitesEditTabFocus#SitesEditTabFocus": SitesEditTabFocus_dfeeb06dce6155f560469ce716013bac,
+  "/components/admin/AccountHelpSettings#AccountHelpSettingsField": AccountHelpSettingsField_f4cd333cb6f73b8dfa24cfd5ead16416,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
   "/components/admin/SiteContextNav#SiteContextNav": SiteContextNav_793846094abe2715c1f0d78d8e6b23d7,
+  "/components/admin/AdminHelpProvider#AdminHelpProvider": AdminHelpProvider_6b82c5a269aacd04ce02a6cbd39cd8e3,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

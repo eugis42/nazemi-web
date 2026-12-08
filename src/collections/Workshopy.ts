@@ -31,6 +31,11 @@ export const Workshopy = {
   orderable: true,
   admin: {
     baseFilter: getScopedBaseFilter({ includeCrossPostedOnMain: true }),
+    components: {
+      edit: {
+        beforeDocumentControls: ['/components/admin/DocTourAnchors#DocTourAnchors'],
+      },
+    },
     defaultColumns: ['title', 'topics', 'duration', 'site', '_status'],
     group: ADMIN_NAV_SITE_CONTENT,
     listSearchableFields: ['title', 'slug'],

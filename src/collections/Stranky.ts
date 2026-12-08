@@ -85,6 +85,11 @@ export const Stranky = {
   access: contentCollectionAccess,
   admin: {
     baseFilter: getScopedBaseFilter(),
+    components: {
+      edit: {
+        beforeDocumentControls: ['/components/admin/DocTourAnchors#DocTourAnchors'],
+      },
+    },
     defaultColumns: ['title', 'site', '_status'],
     group: ADMIN_NAV_SITE_CONTENT,
     listSearchableFields: ['title', 'slug'],

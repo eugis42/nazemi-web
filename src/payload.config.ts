@@ -123,6 +123,7 @@ export default buildConfig({
     user: Users.slug,
     components: {
       beforeNav: ['/components/admin/SiteContextNav#SiteContextNav'],
+      providers: ['/components/admin/AdminHelpProvider#AdminHelpProvider'],
     },
     importMap: {
       baseDir: path.resolve(dirname),

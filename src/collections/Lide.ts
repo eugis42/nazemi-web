@@ -21,6 +21,11 @@ export const Lide = {
   orderable: true,
   admin: {
     baseFilter: getScopedBaseFilter(),
+    components: {
+      edit: {
+        beforeDocumentControls: ['/components/admin/DocTourAnchors#DocTourAnchors'],
+      },
+    },
     defaultColumns: ['name', 'image', 'role', 'site', '_status'],
     group: ADMIN_NAV_SITE_CONTENT,
     listSearchableFields: ['name', 'role', 'email', 'slug'],

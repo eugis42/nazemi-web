@@ -87,5 +87,9 @@ export const SpeakersFromPersonField: RelationshipFieldClientComponent = (props)
     }
   }, [dispatchFields, path, value])
 
-  return <RelationshipField {...props} />
+  return (
+    <div data-tour="speakers-from-person">
+      <RelationshipField {...props} />
+    </div>
+  )
 }

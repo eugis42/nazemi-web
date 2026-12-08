@@ -14,6 +14,11 @@ export const Projekty = {
   access: contentCollectionAccess,
   admin: {
     baseFilter: getScopedBaseFilter({ allowMainSiteOnly: true }),
+    components: {
+      edit: {
+        beforeDocumentControls: ['/components/admin/DocTourAnchors#DocTourAnchors'],
+      },
+    },
     defaultColumns: ['title', 'site', '_status'],
     group: ADMIN_NAV_SITE_CONTENT,
     listSearchableFields: ['title', 'slug'],

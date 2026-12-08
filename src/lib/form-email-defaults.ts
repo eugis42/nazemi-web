@@ -160,6 +160,11 @@ export function withFormEmailDefaults(field: Field): Field {
       read: ({ req }) => Boolean(req.user),
       update: ({ req }) => Boolean(req.user),
     },
+    admin: {
+      ...field.admin,
+      description:
+        'Bez vyplněných příjemců se po odeslání formuláře neodešle žádný e-mail — odpověď se jen uloží. Proměnné v předmětu/těle: {{siteName}}, {{formTitle}}, {{*:table}}.',
+    },
     fields: field.fields.map((inner) => {
       if (inner.type === 'row' && Array.isArray(inner.fields)) {
         return {

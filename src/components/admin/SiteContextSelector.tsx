@@ -46,23 +46,25 @@ export function SiteContextSelector({
   }
 
   return (
-    <SelectInput
-      isClearable={false}
-      name="nazemiAdminSite"
-      onChange={(option) => {
-        if (!option || Array.isArray(option)) {
-          return
-        }
-        const next = String(option.value)
-        if (next === activeSiteSlug) {
-          return
-        }
-        void handleChange(next)
-      }}
-      options={options}
-      path="nazemiAdminSite"
-      readOnly={busy}
-      value={activeSiteSlug}
-    />
+    <div data-tour="admin-site-switcher">
+      <SelectInput
+        isClearable={false}
+        name="nazemiAdminSite"
+        onChange={(option) => {
+          if (!option || Array.isArray(option)) {
+            return
+          }
+          const next = String(option.value)
+          if (next === activeSiteSlug) {
+            return
+          }
+          void handleChange(next)
+        }}
+        options={options}
+        path="nazemiAdminSite"
+        readOnly={busy}
+        value={activeSiteSlug}
+      />
+    </div>
   )
 }

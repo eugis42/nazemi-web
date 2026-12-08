@@ -25,6 +25,11 @@ export const Publikace = {
   access: contentCollectionAccess,
   admin: {
     baseFilter: getScopedBaseFilter({ includeCrossPostedOnMain: true }),
+    components: {
+      edit: {
+        beforeDocumentControls: ['/components/admin/DocTourAnchors#DocTourAnchors'],
+      },
+    },
     defaultColumns: [
       'title',
       'authorName',

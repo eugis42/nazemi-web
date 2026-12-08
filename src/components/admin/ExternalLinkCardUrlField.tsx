@@ -76,7 +76,7 @@ export const ExternalLinkCardUrlField: TextFieldClientComponent = (props) => {
   }, [basePath, dispatchFields, setValue, value])
 
   return (
-    <div>
+    <div data-tour="external-link-og">
       <TextField {...props} />
       <div style={{ marginTop: 8 }}>
         <Button

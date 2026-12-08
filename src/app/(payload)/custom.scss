@@ -324,3 +324,417 @@ html[data-nazemi-extra-10="1"] .toolbar-popup__dropdown-item-extra-10 {
 html[data-nazemi-extra-11="1"] .toolbar-popup__dropdown-item-extra-11 {
   display: inline-flex !important;
 }
+
+/*
+ * Shared tutorial chrome — tips, opt-in prompt, Driver.js popovers.
+ * Neutral buttons only (no success/primary fill). Theme tokens → light+dark.
+ */
+.nazemi-help-popover {
+  background: var(--theme-elevation-0, #fff);
+  border: none;
+  border-radius: var(--border-radius-m, 4px);
+  box-shadow: none;
+  color: var(--theme-text, #333);
+  filter: drop-shadow(0 0 0.6px var(--theme-elevation-250, #c9c9c9))
+    drop-shadow(0 0 0.6px var(--theme-elevation-250, #c9c9c9))
+    drop-shadow(0 0 0.6px var(--theme-elevation-250, #c9c9c9))
+    drop-shadow(0 8px 24px color-mix(in srgb, var(--theme-elevation-1000, #000) 16%, transparent));
+}
+
+.nazemi-help-popover__title {
+  color: var(--theme-text, #333);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 0.45rem;
+}
+
+.nazemi-help-popover__body {
+  color: var(--theme-elevation-800, #555);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0 0 0.85rem;
+}
+
+.nazemi-help-popover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.nazemi-help-popover__btn {
+  background: var(--theme-elevation-100, #f0f0f0);
+  border: 1px solid var(--theme-elevation-150, #e0e0e0);
+  border-radius: var(--style-radius-s, 3px);
+  color: var(--theme-text, #333);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  text-shadow: none;
+}
+
+.nazemi-help-popover__btn:hover {
+  background: var(--theme-elevation-150, #e8e8e8);
+}
+
+/* Driver.js admin tour — same tokens as nazemi-help-popover */
+.nazemi-driver-popover.driver-popover {
+  background: var(--theme-elevation-0, #fff);
+  border: none;
+  border-radius: var(--border-radius-m, 4px);
+  box-shadow: none;
+  color: var(--theme-text, #333);
+  filter: drop-shadow(0 0 0.6px var(--theme-elevation-250, #c9c9c9))
+    drop-shadow(0 0 0.6px var(--theme-elevation-250, #c9c9c9))
+    drop-shadow(0 0 0.6px var(--theme-elevation-250, #c9c9c9))
+    drop-shadow(0 8px 24px color-mix(in srgb, var(--theme-elevation-1000, #000) 16%, transparent));
+  max-width: 28rem;
+  min-width: 18rem;
+  padding: calc(var(--base, 1rem) * 1.05);
+}
+
+.nazemi-driver-popover .driver-popover-title {
+  color: var(--theme-text, #333);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 0.45rem;
+}
+
+.nazemi-driver-popover .driver-popover-description {
+  color: var(--theme-elevation-800, #555);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.nazemi-driver-popover .driver-popover-progress-text {
+  color: var(--theme-elevation-600, #777);
+  font-size: 0.8125rem;
+}
+
+.nazemi-driver-popover .driver-popover-close-btn {
+  color: var(--theme-elevation-600, #777);
+}
+
+.nazemi-driver-popover .driver-popover-footer button,
+.nazemi-driver-popover .driver-popover-footer .driver-popover-next-btn {
+  background: var(--theme-elevation-100, #f0f0f0);
+  border: 1px solid var(--theme-elevation-150, #e0e0e0);
+  border-radius: var(--style-radius-s, 3px);
+  color: var(--theme-text, #333);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  text-shadow: none;
+}
+
+.nazemi-driver-popover .driver-popover-footer button:hover,
+.nazemi-driver-popover .driver-popover-footer .driver-popover-next-btn:hover {
+  background: var(--theme-elevation-150, #e8e8e8);
+}
+
+.nazemi-driver-popover .driver-popover-arrow-side-left {
+  border-left-color: var(--theme-elevation-0, #fff);
+}
+
+.nazemi-driver-popover .driver-popover-arrow-side-right {
+  border-right-color: var(--theme-elevation-0, #fff);
+}
+
+.nazemi-driver-popover .driver-popover-arrow-side-top {
+  border-top-color: var(--theme-elevation-0, #fff);
+}
+
+.nazemi-driver-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--theme-elevation-0, #fff);
+}
+
+/*
+ * Tour + tip spotlight dim — same fill for both.
+ * Always black (Driver default). Elevation-1000 flips in dark mode → wrong wash.
+ * Dark mode: higher opacity so the cutout reads clearer on dark UI.
+ */
+:root {
+  --nazemi-help-overlay-fill: rgb(0 0 0 / 0.55);
+}
+
+html[data-theme='dark'] {
+  --nazemi-help-overlay-fill: rgb(0 0 0 / 0.75);
+}
+
+.driver-overlay,
+.driver-overlay path {
+  /* Driver sets path opacity from overlayOpacity — keep 1 so fill alpha alone dims (match tips). */
+  fill: var(--nazemi-help-overlay-fill) !important;
+  opacity: 1 !important;
+}
+
+/* Opt-in prompt dock — bottom right; multiple tours sit side by side */
+.nazemi-tour-prompts {
+  align-items: flex-end;
+  bottom: calc(var(--base, 1rem) * 1.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  max-width: calc(100vw - 2rem);
+  pointer-events: none;
+  position: fixed;
+  right: calc(var(--base, 1rem) * 1.25);
+  z-index: 1000010;
+}
+
+.nazemi-tour-prompt {
+  max-width: 22rem;
+  padding: calc(var(--base, 1rem) * 1.05);
+  pointer-events: auto;
+  position: relative;
+  width: min(22rem, calc(100vw - 2rem));
+}
+
+.nazemi-tour-prompt__head {
+  align-items: center;
+  display: flex;
+  gap: 0.55rem;
+  margin-bottom: 0.35rem;
+}
+
+.nazemi-tour-prompt__head .nazemi-help-popover__title {
+  margin-bottom: 0;
+}
+
+.nazemi-tour-prompt__icon {
+  color: #9fcfff;
+  flex-shrink: 0;
+}
+
+.nazemi-tour-prompt .nazemi-help-popover__body {
+  margin-bottom: 0.85rem;
+}
+
+/*
+ * Účet — tour restart. Mirror `.payload-settings`: section break, h3, quiet copy, secondary CTA.
+ * Sits above Payload Settings so account actions group together.
+ */
+.nazemi-account-tour {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--base, 1rem) * 0.75);
+  margin-top: calc(var(--base, 1rem) * 2);
+  padding-top: calc(var(--base, 1rem) * 2);
+  position: relative;
+}
+
+.nazemi-account-tour::before {
+  background: var(--theme-elevation-100);
+  content: '';
+  display: block;
+  height: 1px;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.nazemi-account-tour__heading {
+  color: var(--theme-text);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.nazemi-account-tour__desc {
+  color: var(--theme-elevation-800);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 36rem;
+}
+
+.nazemi-account-tour__row {
+  width: 100%;
+}
+
+.nazemi-account-tour__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/*
+ * Tips use very high z-index so they float over admin chrome.
+ * Payload drawers/modals are ~--z-modal (30–50) → tips punched through.
+ * Hide tip chrome whenever a drawer/modal overlay is open.
+ */
+body:has(.drawer),
+body:has(.modal),
+body:has(.ReactModal__Overlay),
+body:has(.dialog-overlay) {
+  .nazemi-feature-hint-marker,
+  .nazemi-feature-hint-overlay,
+  .nazemi-feature-hint {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+  }
+}
+
+/* Feature hint marker — small clickable badge; tip only after click */
+.nazemi-feature-hint-marker {
+  align-items: center;
+  background: #9fcfff;
+  border: 2px solid color-mix(in srgb, #9fcfff 70%, #1a1a1a);
+  border-radius: 999px;
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--theme-elevation-1000, #000) 22%, transparent);
+  color: #1a2a3a;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  height: 1.25rem;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  position: fixed;
+  width: 1.25rem;
+  z-index: 999990;
+}
+
+/* Expanding ring — standard “radar” pulse from the badge edge outwards */
+.nazemi-feature-hint-marker__pulse {
+  border: 2px solid color-mix(in srgb, #9fcfff 78%, transparent);
+  border-radius: 999px;
+  box-sizing: border-box;
+  height: 100%;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  animation: nazemi-hint-pulse 1.65s ease-out infinite;
+}
+
+@keyframes nazemi-hint-pulse {
+  0% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  55% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nazemi-feature-hint-marker__pulse {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.nazemi-feature-hint-marker:hover,
+.nazemi-feature-hint-marker[aria-expanded='true'] {
+  background: color-mix(in srgb, #9fcfff 82%, #1a1a1a);
+}
+
+/* Driver-style spotlight: dim page, cut out focused control */
+.nazemi-feature-hint-overlay {
+  cursor: default;
+  left: 0;
+  pointer-events: auto;
+  position: fixed;
+  top: 0;
+  z-index: 999980;
+}
+
+.nazemi-feature-hint-overlay path {
+  fill: var(--nazemi-help-overlay-fill);
+  pointer-events: auto;
+}
+
+.nazemi-feature-hint {
+  max-width: 22rem;
+  min-width: 16rem;
+  padding: calc(var(--base, 1rem) * 1.05);
+  padding-top: calc(var(--base, 1rem) * 1.2);
+  position: fixed;
+  z-index: 999995;
+}
+
+.nazemi-feature-hint .nazemi-help-popover__title {
+  padding-right: 1.35rem;
+}
+
+.nazemi-feature-hint .nazemi-help-popover__body {
+  margin-bottom: 0.85rem;
+}
+
+.nazemi-feature-hint__minimise {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--theme-elevation-600, #777);
+  cursor: pointer;
+  display: inline-flex;
+  height: 1.5rem;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 0.45rem;
+  top: 0.4rem;
+  width: 1.5rem;
+}
+
+.nazemi-feature-hint__minimise:hover {
+  color: var(--theme-text, #333);
+}
+
+/* Blocks drawer tour — above Payload drawer */
+.nazemi-blocks-tour {
+  bottom: calc(var(--base, 1rem) * 1.25);
+  max-width: 26rem;
+  padding: calc(var(--base, 1rem) * 1.05);
+  position: fixed;
+  right: calc(var(--base, 1rem) * 1.25);
+  z-index: 1000010;
+}
+
+.nazemi-blocks-tour__shot {
+  border: 1px solid var(--theme-elevation-150, #ddd);
+  border-radius: 4px;
+  margin: 0.65rem 0 0.5rem;
+  max-height: 14rem;
+  overflow: hidden;
+}
+
+.nazemi-blocks-tour__shot img {
+  display: block;
+  height: auto;
+  max-height: 14rem;
+  object-fit: cover;
+  object-position: top center;
+  width: 100%;
+}
+
+.nazemi-blocks-tour__progress {
+  color: var(--theme-elevation-600, #777);
+  font-size: 0.8rem;
+  margin: 0 0 0.65rem;
+}
+
+.nazemi-blocks-tour-highlight {
+  outline: 2px solid var(--theme-success-500, #3fa83f) !important;
+  outline-offset: 3px;
+  position: relative;
+  z-index: 1;
+}
+
+
