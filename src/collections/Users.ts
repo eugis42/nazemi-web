@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { usersAccess } from '@/access/roles'
+import { adminOnlyField, isSuperadmin, usersAccess } from '@/access/roles'
 import { ADMIN_NAV_ADMINISTRATION } from '@/lib/admin-nav-groups'
 
 const authCookiesSecure = (process.env.NEXT_PUBLIC_SERVER_URL || '').startsWith('https://')
@@ -34,6 +34,10 @@ export const Users: CollectionConfig = {
       label: 'Role',
       options: [
         {
+          label: 'Superadministrátor',
+          value: 'superadmin',
+        },
+        {
           label: 'Administrátor',
           value: 'admin',
         },
@@ -44,12 +48,19 @@ export const Users: CollectionConfig = {
       ],
       required: true,
       access: {
-        update: ({ req }) => (req.user as { role?: string } | null)?.role === 'admin',
+        // No req.user = create-first-user screen.
+        create: (args) => !args.req.user || adminOnlyField(args),
+        update: adminOnlyField,
       },
       admin: {
         description:
-          'Administrátor = weby, nastavení webu, uživatelé, vyhledávání. Editor = obsah, média, kategorizace. Víc administrátorů je v pořádku.',
+          'Superadministrátor = vše. Administrátor = vše kromě nastavení webů a vyhledávání; spravuje uživatele (kromě superadministrátorů, nemaže). Editor = Aktuality, Kalendář, Publikace, Workshopy a média.',
       },
+      // Admins never see / submit `superadmin` (UI filter + server validate; UI filter alone is bypassable).
+      filterOptions: ({ options, req }) =>
+        isSuperadmin(req.user) || !req.user ? options : options.filter((o) => (typeof o === 'string' ? o : o.value) !== 'superadmin'),
+      validate: (value: unknown, { req }: { req: { user?: unknown } }) =>
+        value === 'superadmin' && req.user && !isSuperadmin(req.user) ? 'Roli Superadministrátor může přidělit jen superadministrátor.' : true,
       saveToJWT: true,
     },
     // Below profile fields, above Payload Settings — personal account action only.

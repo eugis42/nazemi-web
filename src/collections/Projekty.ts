@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentCollectionAccess } from '@/access/roles'
+import { adminCollectionAccess, hiddenForEditor } from '@/access/roles'
 import { allBlocks } from '@/blocks/allBlocks'
 import { additionalColorField } from '@/fields/additionalColor'
 import { adminDocumentTitleClass, ctaField, draftStatusListCellField, excerptField, imageUploadFilter, metaTabDescription, seoFields } from '@/fields/shared'
@@ -11,8 +11,9 @@ import { MAIN_SITE_SLUG, getScopedBaseFilter } from '@/lib/site-context'
 
 export const Projekty = {
   slug: 'projekty',
-  access: contentCollectionAccess,
+  access: adminCollectionAccess,
   admin: {
+    hidden: hiddenForEditor,
     baseFilter: getScopedBaseFilter({ allowMainSiteOnly: true }),
     components: {
       edit: {

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { siteSettingsNavAccess } from '@/access/roles'
+import { hiddenForEditor, siteSettingsNavAccess } from '@/access/roles'
 import { ADMIN_NAV_SITE_SETTINGS } from '@/lib/admin-nav-groups'
 import type { SiteSettingsTabKey } from '@/lib/site-settings-nav'
 
@@ -22,6 +22,7 @@ const buildSiteSettingsNavCollection = ({
   access: siteSettingsNavAccess,
   admin: {
     group: ADMIN_NAV_SITE_SETTINGS,
+    hidden: hiddenForEditor,
     hideAPIURL: true,
     useAsTitle: 'title',
     components: {

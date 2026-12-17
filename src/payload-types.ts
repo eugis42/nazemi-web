@@ -2664,9 +2664,9 @@ export interface User {
   id: number;
   name: string;
   /**
-   * Administrátor = weby, nastavení webu, uživatelé, vyhledávání. Editor = obsah, média, kategorizace. Víc administrátorů je v pořádku.
+   * Superadministrátor = vše. Administrátor = vše kromě nastavení webů a vyhledávání; spravuje uživatele (kromě superadministrátorů, nemaže). Editor = Aktuality, Kalendář, Publikace, Workshopy a média.
    */
-  role: 'admin' | 'editor';
+  role: 'superadmin' | 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
   email: string;

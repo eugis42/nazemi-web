@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentCollectionAccess } from '@/access/roles'
+import { adminCollectionAccess, hiddenForEditor } from '@/access/roles'
 import { slugField } from '@/fields/shared'
 import { ADMIN_NAV_TAGS } from '@/lib/admin-nav-groups'
 
@@ -16,8 +16,9 @@ const buildSimpleTaxonomyCollection = ({
   slug: string
 }): CollectionConfig => ({
   slug,
-  access: contentCollectionAccess,
+  access: adminCollectionAccess,
   admin: {
+    hidden: hiddenForEditor,
     defaultColumns: ['title', 'slug', 'updatedAt'],
     group: ADMIN_NAV_TAGS,
     listSearchableFields: ['title', 'slug'],

@@ -30,8 +30,10 @@ import { searchExtraFields } from './search/fields'
 import { searchDefaultPriorities } from './search/priorities'
 import { SiteKontakt, SiteNavigace, SitePaticka } from './collections/SiteSettingsNav'
 import {
-  authenticated,
-  editorOrAdmin,
+  formSubmissionsAccess,
+  formsAccess,
+  hiddenForEditor,
+  hiddenForNonSuperadmin,
   searchIndexAccess,
 } from './access/roles'
 import { siteField } from './fields/shared'
@@ -179,13 +181,9 @@ export default buildConfig({
       beforeEmail: nazemiFormBeforeEmail,
       fields: nazemiFormBuilderFields(),
       formOverrides: {
-        access: {
-          create: editorOrAdmin,
-          delete: editorOrAdmin,
-          read: () => true,
-          update: editorOrAdmin,
-        },
+        access: formsAccess,
         admin: {
+          hidden: hiddenForEditor,
           baseFilter: getScopedBaseFilter(),
           group: ADMIN_NAV_FORMS,
         },
@@ -204,14 +202,9 @@ export default buildConfig({
         },
       },
       formSubmissionOverrides: {
-        // Public create only via gated `/api/form-submit` (Local API + overrideAccess).
-        access: {
-          create: () => false,
-          delete: editorOrAdmin,
-          read: authenticated,
-          update: () => false,
-        },
+        access: formSubmissionsAccess,
         admin: {
+          hidden: hiddenForEditor,
           group: ADMIN_NAV_FORMS,
         },
         fields: ({ defaultFields }) => withFormSubmissionFields(defaultFields),
@@ -232,6 +225,7 @@ export default buildConfig({
       searchOverrides: {
         access: searchIndexAccess,
         admin: {
+          hidden: hiddenForNonSuperadmin,
           group: ADMIN_NAV_ADMINISTRATION,
         },
         fields: ({ defaultFields }) => searchExtraFields(defaultFields),

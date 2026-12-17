@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentCollectionAccess } from '@/access/roles'
+import { editorCollectionAccess } from '@/access/roles'
 import { allBlocks } from '@/blocks/allBlocks'
 import {
   adminDocumentTitleClass,
@@ -26,7 +26,7 @@ import { getScopedBaseFilter } from '@/lib/site-context'
 
 export const Workshopy = {
   slug: 'workshopy',
-  access: contentCollectionAccess,
+  access: editorCollectionAccess,
   /** Drag-and-drop list order (`_order`). Cross-posts use `mainSiteOrder` on main. */
   orderable: true,
   admin: {

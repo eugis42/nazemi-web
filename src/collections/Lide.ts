@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentCollectionAccess } from '@/access/roles'
+import { adminCollectionAccess, hiddenForEditor } from '@/access/roles'
 import {
   adminDocumentTitleClass,
   draftStatusListCellField,
@@ -16,10 +16,11 @@ import { slugify } from '@/lib/slug'
 
 export const Lide = {
   slug: 'lide',
-  access: contentCollectionAccess,
+  access: adminCollectionAccess,
   /** Drag-and-drop list order per site (`_order`). */
   orderable: true,
   admin: {
+    hidden: hiddenForEditor,
     baseFilter: getScopedBaseFilter(),
     components: {
       edit: {

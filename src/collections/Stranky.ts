@@ -1,6 +1,6 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
-import { contentCollectionAccess } from '@/access/roles'
+import { adminCollectionAccess, hiddenForEditor } from '@/access/roles'
 import { allBlocks } from '@/blocks/allBlocks'
 import { additionalColorField } from '@/fields/additionalColor'
 import {
@@ -82,8 +82,9 @@ const ensureSingleHomepagePerSite: CollectionBeforeChangeHook = async ({
 
 export const Stranky = {
   slug: 'stranky',
-  access: contentCollectionAccess,
+  access: adminCollectionAccess,
   admin: {
+    hidden: hiddenForEditor,
     baseFilter: getScopedBaseFilter(),
     components: {
       edit: {

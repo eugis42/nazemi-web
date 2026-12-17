@@ -1,6 +1,6 @@
 import { headers } from 'next/headers'
 
-import { userRole } from '@/access/roles'
+import { isAdmin, userRole } from '@/access/roles'
 import { getPayloadClient } from '@/lib/frontend'
 
 /** Collections with FE detail views editors can jump into from the site. */
@@ -12,6 +12,9 @@ export type FrontendEditableCollection =
   | 'publikace'
   | 'projekty'
   | 'lide'
+
+/** Mirrors `editorCollectionAccess` in access/roles. */
+const EDITOR_COLLECTIONS = new Set<FrontendEditableCollection>(['aktuality', 'kalendar', 'workshopy', 'publikace'])
 
 /**
  * Admin edit URL for the current doc, or null if visitor cannot update.
@@ -30,8 +33,8 @@ export async function resolveAdminEditHref(
 
   const payload = await getPayloadClient()
   const { user } = await payload.auth({ headers: headerStore })
-  // Content collections: update = editorOrAdmin (role admin|editor).
   if (!userRole(user)) return null
+  if (!isAdmin(user) && !EDITOR_COLLECTIONS.has(collection)) return null
 
   return `/admin/collections/${collection}/${id}`
 }

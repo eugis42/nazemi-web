@@ -1,6 +1,6 @@
 import type { CollectionConfig, Validate } from 'payload'
 
-import { contentCollectionAccess } from '@/access/roles'
+import { editorCollectionAccess } from '@/access/roles'
 import {
   adminDayAndTimePickerCs,
   adminDocumentTitleClass,
@@ -27,7 +27,7 @@ import { getScopedBaseFilter } from '@/lib/site-context'
 
 export const Kalendar = {
   slug: 'kalendar',
-  access: contentCollectionAccess,
+  access: editorCollectionAccess,
   admin: {
     baseFilter: getScopedBaseFilter({ includeCrossPostedOnMain: true }),
     components: {

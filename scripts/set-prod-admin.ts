@@ -35,7 +35,7 @@ if (target) {
   await payload.update({
     collection: 'users',
     id: target.id,
-    data: { email, name, password, role: 'admin' },
+    data: { email, name, password, role: 'superadmin' },
     overrideAccess: true,
   })
   console.log(`Updated existing admin ${email}`)
@@ -43,14 +43,14 @@ if (target) {
   await payload.update({
     collection: 'users',
     id: demo.id,
-    data: { email, name, password, role: 'admin' },
+    data: { email, name, password, role: 'superadmin' },
     overrideAccess: true,
   })
   console.log(`Converted demo admin → ${email}`)
 } else {
   await payload.create({
     collection: 'users',
-    data: { email, name, password, role: 'admin' },
+    data: { email, name, password, role: 'superadmin' },
     overrideAccess: true,
   })
   console.log(`Created admin ${email}`)

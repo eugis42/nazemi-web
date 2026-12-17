@@ -1,7 +1,7 @@
-import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig, Field } from 'payload'
 import { ValidationError } from 'payload'
 
-import { sitesAccess } from '@/access/roles'
+import { sitesAccess, superadminOnlyField } from '@/access/roles'
 import { additionalColorField } from '@/fields/additionalColor'
 import {
   mainMenuArrayAdmin,
@@ -989,4 +989,20 @@ export const Sites: CollectionConfig = {
   versions: {
     drafts: true,
   },
+}
+
+/** Navigace/Kontakt/Patička (= Nastavení webu) + Funkcionalita editable by admin; other tabs = Administrace (superadmin). */
+const ADMIN_EDITABLE_TABS = new Set(['Navigace', 'Kontakt', 'Patička', 'Funkcionalita'])
+const lockToSuperadmin = (fields: Field[]) => {
+  for (const f of fields) {
+    if (f.type === 'ui') continue
+    if ('name' in f) f.access = { ...f.access, create: superadminOnlyField, update: superadminOnlyField }
+    else if ('fields' in f) lockToSuperadmin(f.fields)
+  }
+}
+for (const field of Sites.fields) {
+  if (field.type !== 'tabs') continue
+  for (const tab of field.tabs) {
+    if (typeof tab.label === 'string' && !ADMIN_EDITABLE_TABS.has(tab.label)) lockToSuperadmin(tab.fields)
+  }
 }

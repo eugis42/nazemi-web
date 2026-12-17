@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentCollectionAccess } from '@/access/roles'
+import { adminCollectionAccess } from '@/access/roles'
 import {
   COLLECTION_HOME_KEYS,
   collectionHomeTitle,
@@ -13,7 +13,7 @@ import {
  */
 export const Prehledy: CollectionConfig = {
   slug: 'prehledy',
-  access: contentCollectionAccess,
+  access: adminCollectionAccess,
   admin: {
     hidden: true,
     useAsTitle: 'title',

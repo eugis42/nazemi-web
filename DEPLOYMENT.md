@@ -74,6 +74,10 @@ Before `npm run db:push` on an existing DB that still has Karty / `borders`:
 
 Full production order (standalone build on laptop, media symlink, seeds, Kontakt field drops, what **not** to re-seed) lived in the old Cursor project store — **not in this repo**. Steps above + "Staging checklist" below are the source of truth.
 
+## Roles migration (superadmin / admin / editor)
+
+Once per env, after deploying the 3-role code: `npm run db:push`, then `npx tsx scripts/migrate-roles-superadmin.ts` (every existing `admin` → `superadmin`). Then downgrade people to Admin by hand in Administrace → Uživatelé (superadmin only can assign superadmin; admins manage admins/editors, cannot delete).
+
 ## Staging checklist (`novy.nazemi.cz`)
 
 1. **Clone** on the VPS and install deps (for scripts/migrations — **not** for building the site):

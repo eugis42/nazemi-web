@@ -3,50 +3,57 @@
 import { useAuth } from '@payloadcms/ui'
 import { useEffect } from 'react'
 
+import { isAdmin, isSuperadmin } from '@/access/roles'
 import { ADMIN_NAV_ADMINISTRATION, ADMIN_NAV_SITE_SETTINGS } from '@/lib/admin-nav-groups'
 
-function isHiddenGroupLabel(text: string): boolean {
-  return (
-    text === ADMIN_NAV_ADMINISTRATION
-    || text === ADMIN_NAV_SITE_SETTINGS
-    || text.startsWith(`${ADMIN_NAV_SITE_SETTINGS} `)
-  )
+type Hide = { administration: boolean; siteSettings: boolean; sites: boolean }
+
+function isHiddenGroupLabel(text: string, hide: Hide): boolean {
+  if (text === ADMIN_NAV_ADMINISTRATION) return hide.administration
+  if (text === ADMIN_NAV_SITE_SETTINGS || text.startsWith(`${ADMIN_NAV_SITE_SETTINGS} `)) return hide.siteSettings
+  return false
 }
 
 function toggleHidden(el: HTMLElement, hide: boolean) {
   el.classList.toggle('nazemi-nav-hidden', hide)
 }
 
-function apply(hide: boolean) {
+function apply(hide: Hide) {
+  // Weby (sites list) = superadmin only; admins reach site edit via Nastavení webu links.
+  for (const a of document.querySelectorAll('a[href="/admin/collections/sites"]')) {
+    const item = a.closest('.collections__card-list > li, li') ?? a
+    if (item instanceof HTMLElement && !a.closest('.step-nav')) toggleHidden(item, hide.sites)
+  }
   const wrap = document.querySelector('.nav__wrap')
   if (wrap) {
     for (const group of wrap.querySelectorAll(':scope > .nav-group')) {
       const label = group.querySelector('.nav-group__label')
       if (!(label instanceof HTMLElement) || !(group instanceof HTMLElement)) continue
       const text = label.textContent?.trim() ?? ''
-      if (!isHiddenGroupLabel(text)) continue
-      toggleHidden(group, hide)
+      toggleHidden(group, isHiddenGroupLabel(text, hide))
     }
   }
 
   for (const labelEl of document.querySelectorAll('.collections__label')) {
     if (!(labelEl instanceof HTMLElement)) continue
     const text = labelEl.textContent?.trim() ?? ''
-    if (!isHiddenGroupLabel(text)) continue
     const group = labelEl.closest('.collections__group')
-    if (group instanceof HTMLElement) toggleHidden(group, hide)
+    if (group instanceof HTMLElement) toggleHidden(group, isHiddenGroupLabel(text, hide))
   }
 }
 
-/** Editors must not see Nastavení webu or Administrace. */
+/** Administrace + Nastavení webu = admin+; Weby link = superadmin only. */
 export function HideAdministrationNav() {
   const { user } = useAuth()
-  const hide = Boolean(user) && (user as { role?: string }).role !== 'admin'
+  const administration = Boolean(user) && !isAdmin(user)
+  const sites = Boolean(user) && !isSuperadmin(user)
+  const siteSettings = Boolean(user) && !isAdmin(user)
 
   useEffect(() => {
     let raf = 0
     let observer: MutationObserver | undefined
 
+    const hide = { administration, siteSettings, sites }
     const attach = () => {
       cancelAnimationFrame(raf)
       apply(hide)
@@ -68,9 +75,9 @@ export function HideAdministrationNav() {
     return () => {
       cancelAnimationFrame(raf)
       observer?.disconnect()
-      apply(false)
+      apply({ administration: false, siteSettings: false, sites: false })
     }
-  }, [hide])
+  }, [administration, siteSettings, sites])
 
   return null
 }

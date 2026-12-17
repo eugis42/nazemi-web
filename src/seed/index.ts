@@ -137,7 +137,7 @@ const seed = async () => {
         email: ADMIN_EMAIL,
         name: 'NaZemi Admin',
         password: ADMIN_PASSWORD,
-        role: 'admin',
+        role: 'superadmin',
       },
       overrideAccess: true,
     })
