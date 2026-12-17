@@ -2664,7 +2664,7 @@ export interface User {
   id: number;
   name: string;
   /**
-   * Superadministrátor = vše. Administrátor = vše kromě nastavení webů a vyhledávání; spravuje uživatele (kromě superadministrátorů, nemaže). Editor = Aktuality, Kalendář, Publikace, Workshopy a média.
+   * Superadministrátor = vše, spravuje administrátory. Administrátor = vše kromě nastavení webů a vyhledávání; spravuje jen editory. Editor = Aktuality, Kalendář, Publikace, Workshopy a média. Předání superadministrace: nejdřív povyšte jiný účet, pak můžete snížit svůj.
    */
   role: 'superadmin' | 'admin' | 'editor';
   updatedAt: string;

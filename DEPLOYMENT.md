@@ -76,7 +76,7 @@ Full production order (standalone build on laptop, media symlink, seeds, Kontakt
 
 ## Roles migration (superadmin / admin / editor)
 
-Once per env, after deploying the 3-role code: `npm run db:push`, then `npx tsx scripts/migrate-roles-superadmin.ts` (every existing `admin` → `superadmin`). Then downgrade people to Admin by hand in Administrace → Uživatelé (superadmin only can assign superadmin; admins manage admins/editors, cannot delete).
+Once per env, after deploying the 3-role code: `npm run db:push`, then `npx tsx scripts/migrate-roles-superadmin.ts` (every existing `admin` → `superadmin`). Then downgrade people to Admin by hand in Administrace → Uživatelé (superadmins manage admins + superadmins; admins manage editors only; nobody sets another user's password — use "Zapomenuté heslo"; the last superadmin cannot be demoted/deleted).
 
 ## Staging checklist (`novy.nazemi.cz`)
 

@@ -79,24 +79,35 @@ const superadminOrSelf: Access = ({ req, id }) => {
   return Boolean(id && String(id) === String(req.user.id))
 }
 
-/** Admin: any non-superadmin user (Where → also guards bulk PATCH). Editor: self. */
+const self = (user: { id: number | string }) => ({ id: { equals: user.id } })
+
+/** Superadmin: all. Admin: editors + own profile (Where → also guards bulk ops). Editor: self. */
 const usersUpdate: Access = (args) => {
-  if (isSuperadmin(args.req.user)) return true
-  if (isAdmin(args.req.user)) return { role: { not_equals: 'superadmin' } }
+  const { user } = args.req
+  if (isSuperadmin(user)) return true
+  if (user && isAdmin(user)) return { or: [{ role: { equals: 'editor' } }, self(user)] }
   return superadminOrSelf(args)
+}
+
+/** Admins may delete/unlock editors only; admins are administered by superadmins. */
+const superadminOrEditorTarget: Access = ({ req }) => {
+  if (isSuperadmin(req.user)) return true
+  if (isAdmin(req.user)) return { role: { equals: 'editor' } }
+  return false
 }
 
 export const usersAccess = {
   admin: canAccessAdminBoolean,
   create: adminOnly,
-  delete: superadminOnly,
+  delete: superadminOrEditorTarget,
   read: (args: AccessArgs) => isAdmin(args.req.user) || superadminOrSelf(args),
-  unlock: adminOnly,
+  unlock: superadminOrEditorTarget,
   update: usersUpdate,
 }
 
-/** Role field: admins may assign admin/editor; only superadmin assigns superadmin. */
-export const adminOnlyField: FieldAccess = ({ req }) => isAdmin(req.user)
+/** Role field: superadmin always; admin only on editor accounts (value further limited by validate). */
+export const roleFieldUpdate: FieldAccess = ({ req, doc }) =>
+  isSuperadmin(req.user) || (isAdmin(req.user) && (doc as { role?: string } | undefined)?.role === 'editor')
 
 export const mediaAccess = {
   create: anyRole,

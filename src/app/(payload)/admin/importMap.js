@@ -53,6 +53,7 @@ import { AdditionalColorRowLabel as AdditionalColorRowLabel_1c99f761c6c54a6576ad
 import { MenuTreeField as MenuTreeField_09fe7a88de3a4ab27bf379056d54fce4 } from '../../../components/admin/MenuTreeField'
 import { SitesEditTabFocus as SitesEditTabFocus_dfeeb06dce6155f560469ce716013bac } from '../../../components/admin/SitesEditTabFocus'
 import { AccountHelpSettingsField as AccountHelpSettingsField_f4cd333cb6f73b8dfa24cfd5ead16416 } from '../../../components/admin/AccountHelpSettings'
+import { HideForeignPasswordChange as HideForeignPasswordChange_a77fdafed6c9d5f83db0e97ab1ef9c01 } from '../../../components/admin/HideForeignPasswordChange'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { SiteContextNav as SiteContextNav_793846094abe2715c1f0d78d8e6b23d7 } from '../../../components/admin/SiteContextNav'
@@ -116,6 +117,7 @@ export const importMap = {
   "/components/admin/MenuTreeField#MenuTreeField": MenuTreeField_09fe7a88de3a4ab27bf379056d54fce4,
   "/components/admin/SitesEditTabFocus#SitesEditTabFocus": SitesEditTabFocus_dfeeb06dce6155f560469ce716013bac,
   "/components/admin/AccountHelpSettings#AccountHelpSettingsField": AccountHelpSettingsField_f4cd333cb6f73b8dfa24cfd5ead16416,
+  "/components/admin/HideForeignPasswordChange#HideForeignPasswordChange": HideForeignPasswordChange_a77fdafed6c9d5f83db0e97ab1ef9c01,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
   "/components/admin/SiteContextNav#SiteContextNav": SiteContextNav_793846094abe2715c1f0d78d8e6b23d7,
