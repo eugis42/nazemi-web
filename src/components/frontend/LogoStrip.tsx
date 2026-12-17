@@ -16,7 +16,7 @@ function balanceRowCounts(n: number, maxPerRow: number): number[] {
   if (n <= cap) return [n]
   const rows = Math.ceil(n / cap)
   const base = Math.floor(n / rows)
-  let rem = n % rows
+  const rem = n % rows
   const counts = Array.from({ length: rows }, () => base)
   for (let i = 0; i < rem; i++) counts[i]!++
   return counts

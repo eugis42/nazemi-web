@@ -1,6 +1,6 @@
 /**
  * Generates 3:2 block-picker thumbs from official Tabler outline icons.
- * Run: pnpm exec tsx scripts/generate-block-thumbs.ts
+ * Run: npx tsx scripts/generate-block-thumbs.ts
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'

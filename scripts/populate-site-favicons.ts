@@ -1,7 +1,7 @@
 /**
  * Upload per-site favicon SVG + Apple Touch PNG and attach to Sites branding.
  * Assets live in public/seed/: favicon-{slug}.svg, apple-touch-{slug}.png
- * Usage: pnpm exec tsx scripts/populate-site-favicons.ts
+ * Usage: npx tsx scripts/populate-site-favicons.ts
  */
 import 'dotenv/config'
 

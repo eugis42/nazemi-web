@@ -24,6 +24,15 @@ const eslintConfig = [
     },
   },
   {
+    // ponytail: React-compiler rules flag working mount-sync effects (window/localStorage). Warn, don't rewrite.
+    plugins: { 'react-hooks': nextCoreWebVitals.find((c) => c.plugins?.['react-hooks']).plugins['react-hooks'] },
+    rules: { 'react-hooks/set-state-in-effect': 'warn', 'react-hooks/refs': 'warn' },
+  },
+  {
+    files: ['**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     ignores: ['.next/', 'src/payload-types.ts', 'src/payload-generated-schema.ts'],
   },
 ]

@@ -111,7 +111,7 @@ export function getMenuProjection<T extends object>(
 
   const maxDepth: MenuDepth = !previous ? 0 : previous.depth === 0 ? 1 : 1
   const minDepth: MenuDepth = next?.depth === 1 ? 1 : 0
-  let depth = clampDepth(projected, minDepth, maxDepth)
+  const depth = clampDepth(projected, minDepth, maxDepth)
 
   // Dropping as child of previous L1 / keeping under previous when depth 1
   let parentId: string | null = null

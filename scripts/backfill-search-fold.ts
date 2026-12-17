@@ -1,8 +1,8 @@
 /**
  * Backfill searchFold via SQL (avoids Payload unique/validation on partial update).
- * Run after `pnpm db:push` when searchFold column is new.
+ * Run after `npm run db:push` when searchFold column is new.
  *
- * Usage: pnpm exec tsx scripts/backfill-search-fold.ts
+ * Usage: npx tsx scripts/backfill-search-fold.ts
  */
 import 'dotenv/config'
 

@@ -3,7 +3,7 @@
  * Prefers media/nanebilogo.svg; falls back to public/seed/nanebilogo.svg.
  *
  * Usage:
- *   pnpm exec tsx scripts/sync-nanebi-branding.ts
+ *   npx tsx scripts/sync-nanebi-branding.ts
  */
 import 'dotenv/config'
 

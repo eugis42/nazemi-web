@@ -2,8 +2,8 @@
  * Sentence-case Témata titles + merge duplicates (same folded title / aliases).
  *
  * Usage:
- *   pnpm tsx scripts/cleanup-temata.ts --dry-run
- *   pnpm tsx scripts/cleanup-temata.ts
+ *   npx tsx scripts/cleanup-temata.ts --dry-run
+ *   npx tsx scripts/cleanup-temata.ts
  */
 import 'dotenv/config'
 

@@ -72,7 +72,7 @@ Before `npm run db:push` on an existing DB that still has Karty / `borders`:
 2. `npx tsx scripts/migrate-sloupce-style.ts` (`borders` → `style`)
 3. Then `npm run db:push`
 
-Full production order (standalone build on laptop, media symlink, seeds, Kontakt field drops, what **not** to re-seed): see Project store **`docs/production-deploy-checklist.md`**.
+Full production order (standalone build on laptop, media symlink, seeds, Kontakt field drops, what **not** to re-seed) lived in the old Cursor project store — **not in this repo**. Steps above + "Staging checklist" below are the source of truth.
 
 ## Staging checklist (`novy.nazemi.cz`)
 

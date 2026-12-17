@@ -2,7 +2,7 @@
  * One-shot: nested mainMenu children → flat rows with depth 0|1.
  * Run BEFORE or WITH schema push that drops `children` / adds `depth`.
  *
- *   pnpm exec tsx scripts/flatten-site-menus.ts
+ *   npx tsx scripts/flatten-site-menus.ts
  */
 import 'dotenv/config'
 

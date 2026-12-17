@@ -35,6 +35,7 @@ describe('form email defaults', () => {
           html: '<div></div>',
           subject: 'siteName: Vyplněný formulář formTitle',
           to: 'a@b.cz',
+          replyTo: '',
         },
       ],
       {

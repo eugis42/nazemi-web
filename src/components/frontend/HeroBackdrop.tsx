@@ -220,7 +220,6 @@ function startDashCrawl(shapes: SVGGeometryElement[]): () => void {
 
   let active: SVGGeometryElement[] = []
   let marchAnims: Animation[] = []
-  let timer: ReturnType<typeof setInterval> | undefined
   let stopped = false
   let chain: Promise<void> = Promise.resolve()
   const dashSolid = `${CRAWL_DASH} 0`
@@ -332,7 +331,7 @@ function startDashCrawl(shapes: SVGGeometryElement[]): () => void {
 
   active = shuffle(shapes).slice(0, slots)
   void morphIn(active)
-  timer = setInterval(swap, CRAWL_SWAP_MS)
+  const timer = setInterval(swap, CRAWL_SWAP_MS)
 
   return () => {
     stopped = true
