@@ -76,6 +76,9 @@ scripts/.*-backup*.json
 scripts/import-aktuality-report.json
 scripts/import-metodiky-report.json
 
+# Agent worktrees
+.claude/worktrees/
+
 # Editor local
 .cursor/
 .vscode/

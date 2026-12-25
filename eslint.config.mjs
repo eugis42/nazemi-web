@@ -33,7 +33,7 @@ const eslintConfig = [
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
-    ignores: ['.next/', 'src/payload-types.ts', 'src/payload-generated-schema.ts'],
+    ignores: ['.next/', '.claude/', 'src/payload-types.ts', 'src/payload-generated-schema.ts'],
   },
 ]
 
