@@ -10,6 +10,7 @@ import {
   getCollectionLabel,
   getCollectionSubheadline,
 } from '@/lib/enabled-collections'
+import { eventsWhere } from '@/lib/event-time'
 import {
   findTaxonomyBySlugs,
   findUsedRelationIds,
@@ -59,7 +60,6 @@ export default async function EventsPage({
   const payload = await getPayloadClient()
   const page = Math.max(1, Number(query.page) || 1)
   const past = query.time === 'past'
-  const now = new Date().toISOString()
 
   const filters: Where[] = [
     await getListingWhere({
@@ -67,7 +67,7 @@ export default async function EventsPage({
       includeCrossPosted: site.slug === 'nazemi',
       siteId: site.id,
     }),
-    past ? { startDate: { less_than: now } } : { startDate: { greater_than_equal: now } },
+    eventsWhere(past ? 'past' : 'upcoming'),
   ]
 
   let workshopTitle: string | null = null

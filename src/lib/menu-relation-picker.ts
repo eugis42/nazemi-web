@@ -1,12 +1,11 @@
 import type { CollectionBeforeOperationHook, Where } from 'payload'
 
 import { withDiacriticInsensitiveSearch } from '@/lib/diacritic-admin-search'
+import { eventsWhere } from '@/lib/event-time'
 
-/** Upcoming events — same rule as homepage /kalendar listing (`startDate >= now`). */
+/** Upcoming events — same rule as the homepage and /kalendar listings. */
 export function upcomingEventsWhere(now = new Date().toISOString()): Where {
-  return {
-    startDate: { greater_than_equal: now },
-  }
+  return eventsWhere('upcoming', new Date(now))
 }
 
 /** Workshop detail join: only upcoming termíny count for „Aktuální termíny“ CTA. */

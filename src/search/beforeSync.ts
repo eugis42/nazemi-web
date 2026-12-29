@@ -1,18 +1,11 @@
 import type { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
 
 import { buildSearchText } from '@/lib/czech-stem'
+import { isPastEvent } from '@/lib/event-time'
 import { flattenLexical, joinSearchText, relationId, relationTitles } from '@/search/flatten'
 
 function siteIdFromDoc(doc: Record<string, unknown>) {
   return relationId(doc.site)
-}
-
-function isPastEvent(startDate?: string | null, endDate?: string | null) {
-  const end = endDate || startDate
-  if (!end) return false
-  const date = new Date(end)
-  if (Number.isNaN(date.getTime())) return false
-  return date.getTime() < Date.now()
 }
 
 function excerptForCollection(collectionSlug: string, doc: Record<string, unknown>): string {
