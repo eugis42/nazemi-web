@@ -22,8 +22,8 @@ describe('form email defaults', () => {
       applySubjectTokens('{{siteName}}: Vyplněný formulář {{formTitle}}', 'NaZemi', 'Kontakt'),
     ).toBe('NaZemi: Vyplněný formulář Kontakt')
     // Payload replaceDoubleCurlys unknown {{x}} → bare `x` before beforeEmail
-    expect(applySubjectTokens('siteName: Vyplněný formulář formTitle', 'Flowmakers', 'Poptávka')).toBe(
-      'Flowmakers: Vyplněný formulář Poptávka',
+    expect(applySubjectTokens('siteName: Vyplněný formulář formTitle', 'FlowMakers', 'Poptávka')).toBe(
+      'FlowMakers: Vyplněný formulář Poptávka',
     )
   })
 
@@ -47,7 +47,7 @@ describe('form email defaults', () => {
                 return { fields: [], site: 3, title: 'Přihláška workshop' }
               }
               if (collection === 'sites') {
-                return { name: 'Flowmakers' }
+                return { name: 'FlowMakers' }
               }
               return null
             },
@@ -55,7 +55,7 @@ describe('form email defaults', () => {
         },
       } as never,
     )
-    expect(emails[0]?.subject).toBe('Flowmakers: Vyplněný formulář Přihláška workshop')
+    expect(emails[0]?.subject).toBe('FlowMakers: Vyplněný formulář Přihláška workshop')
   })
 
   it('default body uses {{*:table}} wildcard', () => {

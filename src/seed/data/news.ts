@@ -77,7 +77,7 @@ const newsArticleSeed: NewsArticleSeed[] = [
     date: '16. 6. 2026',
     author: 'Klára Horáková',
     tags: ['Workshop', 'Budoucnost'],
-    source: 'Flow Makers',
+    source: 'FlowMakers',
     title: 'Přivítejte náš projekt NaVlně - učíme firmy umění facilitace a sebeřízení.',
     buttonLabel: 'Přečíst článek',
     filters: ['workshop', 'flow-makers'],
@@ -139,7 +139,7 @@ const newsArticleSeed: NewsArticleSeed[] = [
     date: '20. 7. 2026',
     author: 'Klára Horáková',
     tags: ['Workshop'],
-    source: 'Flow Makers',
+    source: 'FlowMakers',
     title: 'Facilitace v organizacích: nový kurz NaVlně',
     buttonLabel: 'Přečíst článek',
     filters: ['workshop', 'flow-makers'],
@@ -184,7 +184,7 @@ export const NEWS_FILTER_GROUPS = [
   ],
   [
     { id: 'nanebi', label: 'NaNebi', external: true },
-    { id: 'flow-makers', label: 'Flow Makers', external: true },
+    { id: 'flow-makers', label: 'FlowMakers', external: true },
   ],
 ]
 

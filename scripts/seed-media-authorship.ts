@@ -1,5 +1,5 @@
 /**
- * Set Media.authorship on every image (shared library = NaZemi + Flowmakers).
+ * Set Media.authorship on every image (shared library = NaZemi + FlowMakers).
  * Usage: npx tsx scripts/seed-media-authorship.ts
  */
 import 'dotenv/config'
@@ -14,10 +14,10 @@ const CREDITS = [
   'Foto: Eugen Korda / NaZemi',
   'Foto: Archiv NaZemi, Brno 2024',
   'Foto: Eugen Korda — workshop Facilitace v týmu, Porta Coeli',
-  'Ilustrace: Flowmakers',
+  'Ilustrace: FlowMakers',
   'Foto: Tomáš Černý',
   'Foto: Klára Horáková / NaNebi',
-  'Foto: Archiv Flowmakers',
+  'Foto: Archiv FlowMakers',
 ]
 
 async function main() {

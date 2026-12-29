@@ -1,6 +1,6 @@
 # NaZemi web
 
-Next.js 16 + Payload 3 (Postgres), Czech admin, Tailwind 4. Multi-site: NaZemi / NaNebi / Flow Makers served by one app (`?site=`, subdomain, or custom domain — `src/lib/site-hosting.ts`).
+Next.js 16 + Payload 3 (Postgres), Czech admin, Tailwind 4. Multi-site: NaZemi / NaNebi / FlowMakers served by one app (`?site=`, subdomain, or custom domain — `src/lib/site-hosting.ts`).
 
 Package manager: **npm** (`package-lock.json`). Don't add other lockfiles.
 

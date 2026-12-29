@@ -13,7 +13,7 @@ import { upsertMedia } from '../src/seed/utils'
 const SITE_FAVICONS = [
   { slug: 'nazemi', label: 'NaZemi' },
   { slug: 'nanebi', label: 'NaNebi' },
-  { slug: 'flowmakers', label: 'Flowmakers' },
+  { slug: 'flowmakers', label: 'FlowMakers' },
 ] as const
 
 async function main() {

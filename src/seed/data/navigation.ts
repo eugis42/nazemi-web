@@ -18,7 +18,7 @@ export const MAIN_LINKS: NavItem[] = [
     href: '/projekty',
     children: [
       { label: 'Nerůst', href: '/projekty/nerust' },
-      { label: 'Flow Makers', href: '/projekty/flow-makers' },
+      { label: 'FlowMakers', href: '/projekty/flow-makers' },
       { label: 'NaNebi', href: '/projekty/nanebi' },
       { label: 'Generace Symbiocén', href: '/projekty/generace-symbiocen' },
     ],

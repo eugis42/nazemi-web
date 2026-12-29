@@ -88,7 +88,7 @@ const MEDIA_ALT: Record<string, string> = {
   'news-2.jpg': 'Redakce NaZemi u nového webu',
   'news-3.jpg': 'Komunitní prostor NaNebi',
   'news-4.jpg': 'Facilitované setkání v organizaci',
-  'project-flowmakers.png': 'Logo projektu Flow Makers',
+  'project-flowmakers.png': 'Logo projektu FlowMakers',
   'project-nanebi.png': 'Logo projektu NaNebi',
   'project-nerust.png': 'Logo projektu Nerůst',
   'project-symbiocen.png': 'Logo projektu Generace Symbiocén',

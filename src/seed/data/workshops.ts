@@ -501,7 +501,7 @@ export const workshops: (WorkshopSeed & { filters: string[]; href: string })[] =
     takeaways: [
       'Mapa přechodu k sebeřízení ve vaší organizaci',
       'Právní a procesní rámec v ČR',
-      'Příklady z praxe NaZemi, Flow Makers a partnerů',
+      'Příklady z praxe NaZemi, FlowMakers a partnerů',
     ],
     pricing: { min: 22000, max: 32000 },
     orderUrl: 'mailto:workshopy@nazemi.cz?subject=Objednávka%20workshopu%20Sebe%C5%99%C3%ADzen%C3%AD',
