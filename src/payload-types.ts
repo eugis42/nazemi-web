@@ -491,8 +491,63 @@ export interface Stranky {
                   title: string;
                   body: string;
                   /**
-                   * Volitelné u interního odkazu — prázdné → název vybrané položky.
+                   * Max. 4 tlačítka. Jedno = klikací celá karta, více = samostatná tlačítka.
                    */
+                  actions?:
+                    | {
+                        /**
+                         * Volitelné u interního odkazu — prázdné → název vybrané položky.
+                         */
+                        label?: string | null;
+                        linkType: 'internal' | 'external';
+                        /**
+                         * Přehled kolekce, stránka, záznam obsahu — nebo formulář (otevře modal).
+                         */
+                        reference?:
+                          | ({
+                              relationTo: 'prehledy';
+                              value: number | Prehledy;
+                            } | null)
+                          | ({
+                              relationTo: 'stranky';
+                              value: number | Stranky;
+                            } | null)
+                          | ({
+                              relationTo: 'aktuality';
+                              value: number | Aktuality;
+                            } | null)
+                          | ({
+                              relationTo: 'kalendar';
+                              value: number | Kalendar;
+                            } | null)
+                          | ({
+                              relationTo: 'workshopy';
+                              value: number | Workshopy;
+                            } | null)
+                          | ({
+                              relationTo: 'publikace';
+                              value: number | Publikace;
+                            } | null)
+                          | ({
+                              relationTo: 'projekty';
+                              value: number | Projekty;
+                            } | null)
+                          | ({
+                              relationTo: 'forms';
+                              value: number | Form;
+                            } | null);
+                        /**
+                         * Relativní cesta (/aktuality) nebo absolutní URL (https://…).
+                         */
+                        href?: string | null;
+                        variant?: ('filled' | 'outline' | 'colored') | null;
+                        /**
+                         * Pozadí z doplňkových barev webu. Obrys a text = primární barva.
+                         */
+                        backgroundColor?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
                   buttonLabel?: string | null;
                   linkType?: ('internal' | 'external') | null;
                   /**
@@ -1346,8 +1401,63 @@ export interface Stranky {
                   title: string;
                   body: string;
                   /**
-                   * Volitelné u interního odkazu — prázdné → název vybrané položky.
+                   * Max. 4 tlačítka. Jedno = klikací celá karta, více = samostatná tlačítka.
                    */
+                  actions?:
+                    | {
+                        /**
+                         * Volitelné u interního odkazu — prázdné → název vybrané položky.
+                         */
+                        label?: string | null;
+                        linkType: 'internal' | 'external';
+                        /**
+                         * Přehled kolekce, stránka, záznam obsahu — nebo formulář (otevře modal).
+                         */
+                        reference?:
+                          | ({
+                              relationTo: 'prehledy';
+                              value: number | Prehledy;
+                            } | null)
+                          | ({
+                              relationTo: 'stranky';
+                              value: number | Stranky;
+                            } | null)
+                          | ({
+                              relationTo: 'aktuality';
+                              value: number | Aktuality;
+                            } | null)
+                          | ({
+                              relationTo: 'kalendar';
+                              value: number | Kalendar;
+                            } | null)
+                          | ({
+                              relationTo: 'workshopy';
+                              value: number | Workshopy;
+                            } | null)
+                          | ({
+                              relationTo: 'publikace';
+                              value: number | Publikace;
+                            } | null)
+                          | ({
+                              relationTo: 'projekty';
+                              value: number | Projekty;
+                            } | null)
+                          | ({
+                              relationTo: 'forms';
+                              value: number | Form;
+                            } | null);
+                        /**
+                         * Relativní cesta (/aktuality) nebo absolutní URL (https://…).
+                         */
+                        href?: string | null;
+                        variant?: ('filled' | 'outline' | 'colored') | null;
+                        /**
+                         * Pozadí z doplňkových barev webu. Obrys a text = primární barva.
+                         */
+                        backgroundColor?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
                   buttonLabel?: string | null;
                   linkType?: ('internal' | 'external') | null;
                   /**
@@ -3089,8 +3199,63 @@ export interface Workshopy {
                   title: string;
                   body: string;
                   /**
-                   * Volitelné u interního odkazu — prázdné → název vybrané položky.
+                   * Max. 4 tlačítka. Jedno = klikací celá karta, více = samostatná tlačítka.
                    */
+                  actions?:
+                    | {
+                        /**
+                         * Volitelné u interního odkazu — prázdné → název vybrané položky.
+                         */
+                        label?: string | null;
+                        linkType: 'internal' | 'external';
+                        /**
+                         * Přehled kolekce, stránka, záznam obsahu — nebo formulář (otevře modal).
+                         */
+                        reference?:
+                          | ({
+                              relationTo: 'prehledy';
+                              value: number | Prehledy;
+                            } | null)
+                          | ({
+                              relationTo: 'stranky';
+                              value: number | Stranky;
+                            } | null)
+                          | ({
+                              relationTo: 'aktuality';
+                              value: number | Aktuality;
+                            } | null)
+                          | ({
+                              relationTo: 'kalendar';
+                              value: number | Kalendar;
+                            } | null)
+                          | ({
+                              relationTo: 'workshopy';
+                              value: number | Workshopy;
+                            } | null)
+                          | ({
+                              relationTo: 'publikace';
+                              value: number | Publikace;
+                            } | null)
+                          | ({
+                              relationTo: 'projekty';
+                              value: number | Projekty;
+                            } | null)
+                          | ({
+                              relationTo: 'forms';
+                              value: number | Form;
+                            } | null);
+                        /**
+                         * Relativní cesta (/aktuality) nebo absolutní URL (https://…).
+                         */
+                        href?: string | null;
+                        variant?: ('filled' | 'outline' | 'colored') | null;
+                        /**
+                         * Pozadí z doplňkových barev webu. Obrys a text = primární barva.
+                         */
+                        backgroundColor?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
                   buttonLabel?: string | null;
                   linkType?: ('internal' | 'external') | null;
                   /**
@@ -4228,8 +4393,63 @@ export interface Projekty {
               title: string;
               body: string;
               /**
-               * Volitelné u interního odkazu — prázdné → název vybrané položky.
+               * Max. 4 tlačítka. Jedno = klikací celá karta, více = samostatná tlačítka.
                */
+              actions?:
+                | {
+                    /**
+                     * Volitelné u interního odkazu — prázdné → název vybrané položky.
+                     */
+                    label?: string | null;
+                    linkType: 'internal' | 'external';
+                    /**
+                     * Přehled kolekce, stránka, záznam obsahu — nebo formulář (otevře modal).
+                     */
+                    reference?:
+                      | ({
+                          relationTo: 'prehledy';
+                          value: number | Prehledy;
+                        } | null)
+                      | ({
+                          relationTo: 'stranky';
+                          value: number | Stranky;
+                        } | null)
+                      | ({
+                          relationTo: 'aktuality';
+                          value: number | Aktuality;
+                        } | null)
+                      | ({
+                          relationTo: 'kalendar';
+                          value: number | Kalendar;
+                        } | null)
+                      | ({
+                          relationTo: 'workshopy';
+                          value: number | Workshopy;
+                        } | null)
+                      | ({
+                          relationTo: 'publikace';
+                          value: number | Publikace;
+                        } | null)
+                      | ({
+                          relationTo: 'projekty';
+                          value: number | Projekty;
+                        } | null)
+                      | ({
+                          relationTo: 'forms';
+                          value: number | Form;
+                        } | null);
+                    /**
+                     * Relativní cesta (/aktuality) nebo absolutní URL (https://…).
+                     */
+                    href?: string | null;
+                    variant?: ('filled' | 'outline' | 'colored') | null;
+                    /**
+                     * Pozadí z doplňkových barev webu. Obrys a text = primární barva.
+                     */
+                    backgroundColor?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
               buttonLabel?: string | null;
               linkType?: ('internal' | 'external') | null;
               /**
@@ -5547,6 +5767,17 @@ export interface StrankySelect<T extends boolean = true> {
                     color?: T;
                     title?: T;
                     body?: T;
+                    actions?:
+                      | T
+                      | {
+                          label?: T;
+                          linkType?: T;
+                          reference?: T;
+                          href?: T;
+                          variant?: T;
+                          backgroundColor?: T;
+                          id?: T;
+                        };
                     buttonLabel?: T;
                     linkType?: T;
                     reference?: T;
@@ -5858,6 +6089,17 @@ export interface StrankySelect<T extends boolean = true> {
                     color?: T;
                     title?: T;
                     body?: T;
+                    actions?:
+                      | T
+                      | {
+                          label?: T;
+                          linkType?: T;
+                          reference?: T;
+                          href?: T;
+                          variant?: T;
+                          backgroundColor?: T;
+                          id?: T;
+                        };
                     buttonLabel?: T;
                     linkType?: T;
                     reference?: T;
@@ -6263,6 +6505,17 @@ export interface ProjektySelect<T extends boolean = true> {
                     color?: T;
                     title?: T;
                     body?: T;
+                    actions?:
+                      | T
+                      | {
+                          label?: T;
+                          linkType?: T;
+                          reference?: T;
+                          href?: T;
+                          variant?: T;
+                          backgroundColor?: T;
+                          id?: T;
+                        };
                     buttonLabel?: T;
                     linkType?: T;
                     reference?: T;
@@ -6619,6 +6872,17 @@ export interface WorkshopySelect<T extends boolean = true> {
                     color?: T;
                     title?: T;
                     body?: T;
+                    actions?:
+                      | T
+                      | {
+                          label?: T;
+                          linkType?: T;
+                          reference?: T;
+                          href?: T;
+                          variant?: T;
+                          backgroundColor?: T;
+                          id?: T;
+                        };
                     buttonLabel?: T;
                     linkType?: T;
                     reference?: T;

@@ -1,4 +1,4 @@
-import type { Block } from 'payload'
+import type { Block, Field } from 'payload'
 
 import { additionalColorField } from '@/fields/additionalColor'
 import { callToActionField } from '@/fields/cta'
@@ -125,6 +125,34 @@ export const EventsGridBlock: Block = {
   ],
 }
 
+/**
+ * Former single link per pillar. Hidden, kept so no column is dropped; rendered
+ * only while `actions` is empty (see `scripts/migrate-pillar-actions.ts`).
+ */
+function legacyPillarLinkFields(): Field[] {
+  const fields: Field[] = [
+    { name: 'buttonLabel', type: 'text', label: 'Text tlačítka' },
+    {
+      name: 'linkType',
+      type: 'select',
+      label: 'Typ odkazu',
+      defaultValue: 'external',
+      options: [
+        { label: 'Interní', value: 'internal' },
+        { label: 'Zadat URL', value: 'external' },
+      ],
+    },
+    ...navLinkTargetFields({ compactDbNames: true, skipLinkType: true }),
+  ]
+  return fields.map((field) => {
+    const hidden = { ...field, admin: { ...('admin' in field ? field.admin : {}), hidden: true } }
+    // Editors cannot see these fields, so they must never block a save.
+    return ('relationTo' in field || field.type === 'text'
+      ? { ...hidden, validate: () => true }
+      : hidden) as Field
+  })
+}
+
 export const PillarsBlock: Block = {
   slug: 'pillars',
   labels: {
@@ -176,33 +204,18 @@ export const PillarsBlock: Block = {
           label: 'Text',
           required: true,
         },
-        {
-          type: 'row',
-          fields: [
-            {
-              name: 'buttonLabel',
-              type: 'text',
-              label: 'Text tlačítka',
-              admin: {
-                description:
-                  'Volitelné u interního odkazu — prázdné → název vybrané položky.',
-                width: '60%',
-              },
+        callToActionField({
+          admin: {
+            components: {
+              RowLabel: '/components/admin/MenuItemRowLabel#MenuItemRowLabel',
             },
-            {
-              name: 'linkType',
-              type: 'select',
-              label: 'Typ odkazu',
-              defaultValue: 'external',
-              options: [
-                { label: 'Interní', value: 'internal' },
-                { label: 'Zadat URL', value: 'external' },
-              ],
-              admin: { width: '40%' },
-            },
-          ],
-        },
-        ...navLinkTargetFields({ compactDbNames: true, skipLinkType: true }),
+            description:
+              'Max. 4 tlačítka. Jedno = klikací celá karta, více = samostatná tlačítka.',
+            initCollapsed: true,
+          },
+          maxRows: 4,
+        }),
+        ...legacyPillarLinkFields(),
       ],
     },
   ],
