@@ -1,4 +1,4 @@
-import type { Block } from 'payload'
+import type { Block, Field } from 'payload'
 
 import {
   BLOCK_GROUP_PAGE,
@@ -186,6 +186,24 @@ export const PageIntroBlock: Block = {
   ],
 }
 
+/** One optional fill for all cells of a framed Sloupce block. */
+function columnsBackgroundField(): Field {
+  const field = additionalColorField({
+    allowNone: true,
+    label: 'Barva pozadí',
+    name: 'backgroundColor',
+  })
+  return {
+    ...field,
+    admin: {
+      ...field.admin,
+      condition: (_, siblingData) =>
+        siblingData?.style === 'bordered' || siblingData?.style === 'table',
+      description: 'Pozadí sloupců z doplňkových barev webu. Text zůstává v primární barvě.',
+    },
+  }
+}
+
 /**
  * Sloupce — unlimited columns, max 3 per row (exactly 4 → 2+2). Slug stays `threeColumns`.
  * `style`: clean (plain) | bordered (former Karty) | table (bordered, collapsed gaps).
@@ -222,6 +240,7 @@ export const ThreeColumnsBlock: Block = {
           'Čisté = bez rámečků. Ohraničení = karty s mezerami. Tabulka = ohraničení bez mezer (sdílené linky).',
       },
     },
+    columnsBackgroundField(),
     {
       name: 'columns',
       type: 'array',

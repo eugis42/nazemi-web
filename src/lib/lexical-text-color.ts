@@ -1,5 +1,6 @@
 /**
- * Lexical text-colour tokens (TextStateFeature).
+ * Lexical colour tokens (TextStateFeature). The token colours the underline;
+ * the text itself stays in the site's main colour. `ground` = plain text.
  * Shared by admin editor + FE converter — no Payload imports (RSC-safe).
  *
  * Stored on text nodes as `$: { color: '<token>' }` — never free hex.
@@ -17,7 +18,14 @@ export type TextColorBrandToken = (typeof TEXT_COLOR_BRAND_TOKENS)[number]
 export type TextColorExtraToken = `extra-${number}`
 export type TextColorToken = TextColorBrandToken | TextColorExtraToken
 
-type StyleObject = { color?: string }
+type StyleObject = {
+  'text-decoration-color'?: string
+  'text-decoration-line'?: 'underline'
+  'text-decoration-thickness'?: string
+}
+
+/** Same weight as `.hero-underline-*`; the px floor keeps body text readable. */
+export const TEXT_UNDERLINE_THICKNESS = 'max(2px, 0.08em)'
 
 export type TextColorStateValue = {
   css: StyleObject
@@ -26,33 +34,18 @@ export type TextColorStateValue = {
 
 export type TextColorStateConfig = Record<string, TextColorStateValue>
 
-function brandSwatch(token: TextColorBrandToken, label: string): TextColorStateValue {
-  // colour only — background fill made selected text vanish on coloured blocks
-  return {
-    label,
-    css: {
-      color: `var(--color-${token})`,
-    },
-  }
-}
-
-function extraSwatch(index: number): TextColorStateValue {
-  return {
-    label: `Doplňková ${index + 1}`,
-    css: {
-      color: `var(--color-extra-${index})`,
-    },
-  }
+function underlineSwatch(token: string, label: string): TextColorStateValue {
+  return { label, css: textUnderlineCss(token) }
 }
 
 /** TextStateFeature `state.color` map. */
 export function buildTextColorState(): TextColorStateConfig {
   const color: TextColorStateConfig = {
-    ground: brandSwatch('ground', 'Primární'),
-    green: brandSwatch('green', 'Akcent'),
+    ground: underlineSwatch('ground', 'Bez podtržení'),
+    green: underlineSwatch('green', 'Podtržení: akcent'),
   }
   for (let i = 0; i < TEXT_COLOR_EXTRA_SLOTS; i += 1) {
-    color[`extra-${i}`] = extraSwatch(i)
+    color[`extra-${i}`] = underlineSwatch(`extra-${i}`, `Podtržení: doplňková ${i + 1}`)
   }
   return color
 }
@@ -69,11 +62,21 @@ export function isTextColorToken(value: string): value is TextColorToken {
   return Number.isInteger(n) && n >= 0 && n < TEXT_COLOR_EXTRA_SLOTS
 }
 
-/** Resolve token → CSS color for FE / admin preview. */
+/** Resolve token → CSS color of the accent. */
 export function textColorCss(token: string): string | undefined {
   if (!isTextColorToken(token)) return undefined
-  if (token === 'ground' || token === 'green') return `var(--color-${token})`
   return `var(--color-${token})`
+}
+
+/** Underline declarations (hyphenated) for a token; empty for plain text. */
+export function textUnderlineCss(token: string): StyleObject {
+  const color = textColorCss(token)
+  if (!color || token === 'ground') return {}
+  return {
+    'text-decoration-color': color,
+    'text-decoration-line': 'underline',
+    'text-decoration-thickness': TEXT_UNDERLINE_THICKNESS,
+  }
 }
 
 /** Build inline style vars for site.additionalColors → `--color-extra-N`. */

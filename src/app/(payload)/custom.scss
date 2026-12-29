@@ -239,7 +239,7 @@ html[data-theme='dark'] {
   width: 20px !important;
 }
 
-/* Dropdown swatches: coloured “A” (text colour only — no fill). */
+/* Dropdown swatches: “A” with a coloured underline (no fill). */
 .toolbar-popup__dropdown-items:has([data-item-key='clear-style'])
   .toolbar-popup__dropdown-item
   > .btn__icon
@@ -253,6 +253,9 @@ html[data-theme='dark'] {
   font-size: 14px !important;
   font-weight: 700;
   line-height: 1;
+  /* Thicker than in text, so the colours can be told apart in the swatch grid. */
+  text-decoration-thickness: 3px !important;
+  text-underline-offset: 2px;
 }
 
 /* Lexical TextStateFeature — compact colour swatch grid (no colour names). */

@@ -48,10 +48,10 @@ export const projectPages: (ProjectSeed & { href: string })[] = ([
     color: 'blue',
     logo: projectFlowmakers,
     logoClass: 'h-[62px] w-[151px]',
-    title: 'Flow Makers',
+    title: 'FlowMakers',
     description:
       'Exercitation velit aliquip elit do. Laborum elit excepteur ut consequat. Irure anim enim enim pariatur excepteur qui ea sit aliquip sint nulla nisi reprehenderit dolor enim. Cillum consequat reprehenderit adipisicing dolore elit. Exercitation velit aliquip elit do.',
-    links: [{ label: 'Na web Flow Makers', variant: 'outline', href: 'https://flowmakers.cz' }],
+    links: [{ label: 'Na web FlowMakers', variant: 'outline', href: 'https://flowmakers.cz' }],
   },
   {
     slug: 'nanebi',

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { NazemiRichText } from '@/components/frontend/NazemiRichText'
-import { isTextColorToken, textColorCss } from '@/lib/lexical-text-color'
+import { isTextColorToken, textColorCss, textColorState } from '@/lib/lexical-text-color'
 
 /** Minimal Lexical doc: coloured + bold text node (TextStateFeature `$`). */
 function colouredDoc(opts: { color: string; format?: number; text?: string }) {
@@ -53,13 +53,33 @@ describe('lexical text colour FE', () => {
     expect(textColorCss('extra-3')).toBe('var(--color-extra-3)')
   })
 
-  it('wraps coloured text in .rt-text-color with inline CSS var', () => {
+  it('underlines in the token colour and leaves the text colour alone', () => {
     const html = renderToStaticMarkup(
       createElement(NazemiRichText, { data: colouredDoc({ color: 'green' }) as never }),
     )
     expect(html).toContain('rt-text-color')
     expect(html).toContain('data-color="green"')
-    expect(html).toContain('color:var(--color-green)')
+    expect(html).toContain('text-decoration-color:var(--color-green)')
+    expect(html).toContain('text-decoration-line:underline')
+    expect(html).not.toMatch(/[";]color:/)
+  })
+
+  it('renders the ground token as plain text', () => {
+    const html = renderToStaticMarkup(
+      createElement(NazemiRichText, { data: colouredDoc({ color: 'ground' }) as never }),
+    )
+    expect(html).not.toContain('rt-text-color')
+    expect(html).not.toContain('style=')
+    expect(html).toContain('barevný text')
+  })
+
+  it('previews the same underline in the admin editor', () => {
+    expect(textColorState.color.ground.css).toEqual({})
+    expect(textColorState.color['extra-2'].css).toMatchObject({
+      'text-decoration-color': 'var(--color-extra-2)',
+      'text-decoration-line': 'underline',
+    })
+    expect(textColorState.color['extra-2'].css).not.toHaveProperty('color')
   })
 
   it('keeps colour wrapper outside bold/italic so CSS inherit can win', () => {
@@ -72,7 +92,7 @@ describe('lexical text colour FE', () => {
     expect(html).toMatch(
       /rt-text-color[^>]*>[\s\S]*<strong>barevný text<\/strong>/,
     )
-    expect(html).toContain('color:var(--color-extra-0)')
+    expect(html).toContain('text-decoration-color:var(--color-extra-0)')
   })
 
   it('prose CSS forces .rt-text-color descendants to inherit colour', () => {

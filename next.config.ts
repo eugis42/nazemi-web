@@ -10,6 +10,7 @@ const dirname = path.dirname(__filename)
 const lowmem = process.env.NEXT_BUILD_LOWMEM === '1'
 
 const publicHttps = (process.env.NEXT_PUBLIC_SERVER_URL || '').startsWith('https://')
+const publicHost = URL.parse(process.env.NEXT_PUBLIC_SERVER_URL || '')?.hostname
 
 // Baseline headers only — full CSP deferred (breaks Payload admin / Next inline scripts).
 const securityHeaders = [
@@ -33,7 +34,8 @@ const nextConfig: NextConfig = {
     '*': ['./media/**/*'],
   },
   // Portless: http://nazemi.localhost → app :4100 (Server Actions / HMR).
-  allowedDevOrigins: ['nazemi.localhost'],
+  // The configured server address is allowed too, so a dev server opened from another device hydrates.
+  allowedDevOrigins: ['nazemi.localhost', ...(publicHost ? [publicHost] : [])],
   experimental: {
     ...(lowmem ? { cpus: 1 } : {}),
     serverActions: {

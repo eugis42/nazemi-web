@@ -70,7 +70,7 @@ const uploadWidthPercentField = {
  * - h1 disabled (page headers own H1)
  * - LinkFeature: internal docs limited to content collections
  * - FixedToolbarFeature: persistent top toolbar
- * - TextStateFeature: text colour tokens from document site palette
+ * - TextStateFeature: underline colour tokens from document site palette
  * - BlocksFeature: Galerie + Pás log + Rozbalovací + Lidé + Reference + Sloupce + …
  * - NazemiTableFeature: Lexical tables — admin label “Tabulka” (CZ)
  * - BlockquoteFeature: kept via defaultFeatures (Quote in Aa / slash) — FE styles in

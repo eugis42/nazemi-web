@@ -10,7 +10,7 @@ const NANEBI = {
 } as const
 
 const FLOW_MAKERS = {
-  placeName: 'Flow Makers',
+  placeName: 'FlowMakers',
   address: 'Údolní 33',
   addressUrl: 'https://maps.google.com/?q=Flow+Makers+Údolní+33+Brno',
 } as const
@@ -170,7 +170,7 @@ export const calendarEvents: (CalendarEventSeed & { href: string })[] = ([
     image: event1,
     date: '15. 12. 2026',
     location: 'Brno',
-    title: 'Roční setkání komunity Flow Makers',
+    title: 'Roční setkání komunity FlowMakers',
     tags: ['Komunita'],
     filters: ['flow-makers'],
     time: '16:00 – 22:00',
@@ -269,7 +269,7 @@ export const CALENDAR_FILTER_GROUPS = [
   ],
   [
     { id: 'nanebi', label: 'NaNebi', external: true },
-    { id: 'flow-makers', label: 'Flow Makers', external: true },
+    { id: 'flow-makers', label: 'FlowMakers', external: true },
   ],
 ]
 

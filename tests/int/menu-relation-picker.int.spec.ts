@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { eventsWhere } from '@/lib/event-time'
 import {
   isAdminRelationPickerFind,
   upcomingEventsWhere,
@@ -34,11 +35,9 @@ describe('menu-relation-picker', () => {
     ).toBe(false)
   })
 
-  it('builds upcoming where with startDate', () => {
+  it('builds upcoming where from the shared event rule', () => {
     const now = '2026-09-03T12:00:00.000Z'
-    expect(upcomingEventsWhere(now)).toEqual({
-      startDate: { greater_than_equal: now },
-    })
+    expect(upcomingEventsWhere(now)).toEqual(eventsWhere('upcoming', new Date(now)))
   })
 
   it('delegates title fold to shared diacritic search', () => {

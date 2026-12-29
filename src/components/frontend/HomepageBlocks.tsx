@@ -18,6 +18,7 @@ import { FormEmbedBlockView } from '@/components/frontend/FormEmbedBlock'
 import { IframeEmbedBlockView } from '@/components/frontend/IframeEmbedBlock'
 import { GalleryBlock } from '@/components/frontend/GalleryBlock'
 import { LogoStrip } from '@/components/frontend/LogoStrip'
+import { pickHomepageEvents } from '@/lib/event-time'
 import { resolveLogoStripItems } from '@/lib/logo-strip'
 import { NazemiRichText } from '@/components/frontend/NazemiRichText'
 import { PillarsBlock } from '@/components/frontend/PillarsBlock'
@@ -155,58 +156,32 @@ async function renderEvents({
   const payload = await getPayloadClient()
   const selection = (block.selection as string) || 'auto'
   const limit = clamp(typeof block.limit === 'number' ? block.limit : 3, 3, 6)
-  let items: Kalendar[] = []
 
-  if (selection === 'manual' && Array.isArray(block.items)) {
-    const ids = block.items
-      .map((item) => (typeof item === 'object' && item !== null ? item.id : item))
-      .filter((id): id is number | string => id !== null && id !== undefined && id !== '')
-      .slice(0, 6)
-    if (ids.length) {
-      const result = await payload.find({
-        collection: 'kalendar',
-        depth: 1,
-        limit: ids.length,
-        pagination: false,
-        where: {
-          and: [
-            { id: { in: ids } },
-            await getListingWhere({
-              collection: 'kalendar',
-              includeCrossPosted: site.slug === 'nazemi',
-              siteId: site.id,
-            }),
-          ],
-        },
-      })
-      const byId = new Map(result.docs.map((doc) => [String(doc.id), doc]))
-      items = ids
-        .map((id) => byId.get(String(id)))
-        .filter((doc): doc is Kalendar => Boolean(doc))
-    }
-  } else {
-    const result = await payload.find({
-      collection: 'kalendar',
-      depth: 1,
-      limit,
-      sort: 'startDate',
-      where: {
-        and: [
-          await getListingWhere({
-            collection: 'kalendar',
-            includeCrossPosted: site.slug === 'nazemi',
-            siteId: site.id,
-          }),
-          {
-            startDate: {
-              greater_than_equal: new Date().toISOString(),
-            },
-          },
-        ],
-      },
-    })
-    items = result.docs
-  }
+  const picked =
+    selection === 'manual' && Array.isArray(block.items)
+      ? block.items
+          .map((item) => (typeof item === 'object' && item !== null ? item.id : item))
+          .filter((id): id is number | string => id !== null && id !== undefined && id !== '')
+      : []
+  const listing = await getListingWhere({
+    collection: 'kalendar',
+    includeCrossPosted: site.slug === 'nazemi',
+    siteId: site.id,
+  })
+  const items = await pickHomepageEvents<Kalendar>({
+    find: async ({ limit, sort, where }) =>
+      (
+        await payload.find({
+          collection: 'kalendar',
+          depth: 1,
+          limit,
+          sort,
+          where: { and: [listing, where] },
+        })
+      ).docs,
+    ids: picked,
+    limit,
+  })
 
   const actions = resolveBlockActions({
     actionHref: block.actionHref as string | undefined,

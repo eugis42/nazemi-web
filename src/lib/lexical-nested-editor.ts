@@ -18,7 +18,7 @@ import { textColorState } from '@/lib/lexical-text-color'
  * Slim Lexical editor for nested rich text inside Lexical blocks
  * (e.g. expanding-paragraph body). No BlocksFeature / FixedToolbar —
  * avoids nested expand-in-expand and keeps the drawer light.
- * Text colour matches root editor (same TextStateFeature tokens).
+ * Coloured underline matches root editor (same TextStateFeature tokens).
  */
 export const nazemiNestedLexicalEditor = lexicalEditor({
   features: ({ defaultFeatures }) => [

@@ -1,4 +1,5 @@
 import { SearchIcon } from '@/components/frontend/icons'
+import { isPastEvent } from '@/lib/event-time'
 import { withSiteQuery } from '@/lib/content'
 import Link from 'next/link'
 import { formatDate, formatDateRange } from '@/lib/format'
@@ -202,12 +203,10 @@ export function SearchTypeFilterBar({
   )
 }
 
-function isPastEvent(item: SearchResultItem, now = Date.now()) {
-  const end = item.endDate || item.startDate
-  if (!end) return Boolean(item.eventIsPast)
-  const date = new Date(end)
-  if (Number.isNaN(date.getTime())) return Boolean(item.eventIsPast)
-  return date.getTime() < now
+function isPastResult(item: SearchResultItem) {
+  // Dates win over the flag stored at indexing time.
+  if (!item.startDate && !item.endDate) return Boolean(item.eventIsPast)
+  return isPastEvent(item.startDate, item.endDate)
 }
 
 function resultHref(item: SearchResultItem, siteSlug: string) {
@@ -240,7 +239,7 @@ export function SearchResultRow({
 }) {
   const collection = item.collectionSlug || 'stranky'
   const label = SEARCH_TYPE_LABELS[collection] || 'Výsledek'
-  const past = collection === 'kalendar' && isPastEvent(item)
+  const past = collection === 'kalendar' && isPastResult(item)
   const href = resultHref(item, siteSlug)
   const title = item.title || 'Bez názvu'
   const snippet = snippetAroundQuery(item.excerpt || '', query)

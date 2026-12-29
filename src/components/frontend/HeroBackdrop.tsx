@@ -153,7 +153,7 @@ function shapeHasStroke(el: SVGGeometryElement): boolean {
 function planTimings(count: number): { delay: number; duration: number }[] {
   if (count <= 0) return []
 
-  // Few strokes (Flowmakers = 1 compound path): occupy the whole window so
+  // Few strokes (FlowMakers = 1 compound path): occupy the whole window so
   // perceived pace matches multi-path sites (don't finish in ~1s).
   if (count <= 3) {
     const plans = Array.from({ length: count }, (_, i) => {

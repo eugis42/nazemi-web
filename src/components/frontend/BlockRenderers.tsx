@@ -354,6 +354,9 @@ export function ColumnsBlock({
   const rows = chunkColumns(columns, perRow)
   const isTable = style === 'table'
   const isFramed = style === 'bordered' || isTable
+  // Stored value survives a style switch — only framed cells are filled.
+  const fill = isFramed ? resolveColor(block.backgroundColor as string | undefined) : undefined
+  const fillStyle = fill ? { backgroundColor: fill } : undefined
   // Bordered + <3 cols: stretch like table (fixed ⅓ cells look awkwardly narrow).
   const borderedStretch = style === 'bordered' && columns.length < COLUMNS_PER_ROW
   const titleAlign =
@@ -383,6 +386,7 @@ export function ColumnsBlock({
           className={cellClass}
           data-component="column-card"
           key={`col-${index}`}
+          style={fillStyle}
         >
           {/* Image flush to card edges; bottom border separates from body. */}
           <div className="not-prose shrink-0">

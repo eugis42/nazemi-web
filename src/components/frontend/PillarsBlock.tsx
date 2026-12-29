@@ -1,30 +1,32 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import type { ContentBlock } from '@/components/frontend/BlockRenderers'
 
 import { FileTextIcon } from '@/components/frontend/icons'
 import { PillarFormCardClient } from '@/components/frontend/PillarFormCard'
+import { FormOrLinkButton } from '@/components/frontend/FormOrLinkButton'
 import { PillarsVenn } from '@/components/frontend/PillarsVenn'
 import { BlockHeader, Button } from '@/components/frontend/ui'
-import { resolveBlockActions } from '@/lib/block-actions'
+import { resolveBlockActions, type BlockActionInput } from '@/lib/block-actions'
 import { resolveColor } from '@/lib/colors'
-import { withSiteQuery } from '@/lib/content'
 import { isDocumentHref } from '@/lib/links'
-import { resolveNavTarget } from '@/lib/nav-target'
+import { resolvePillarLink } from '@/lib/pillar-link'
 
 /** Document downloads (the Manifest PDF in the design) carry a file icon. */
 function isDocumentAction({ href, label }: { href?: string; label?: string }) {
   return Boolean(isDocumentHref(href) || label?.includes('Manifest'))
 }
 
+const CARD_CLASS = 'flex flex-col justify-between gap-grid p-card lg:min-h-[482px]'
+
 function PillarInner({
   body,
-  buttonLabel,
+  buttons,
   color,
   title,
 }: {
   body?: string
-  buttonLabel?: string | null
+  buttons?: ReactNode
   color: string
   title?: string
 }) {
@@ -39,11 +41,7 @@ function PillarInner({
         <h3 className="text-display">{title}</h3>
         <p className="text-body-inter">{body}</p>
       </div>
-      {buttonLabel ? (
-        <Button tag="span" variant="outline">
-          {buttonLabel}
-        </Button>
-      ) : null}
+      {buttons}
     </>
   )
 }
@@ -58,6 +56,7 @@ export async function PillarsBlock({
 }) {
   const pillars =
     (block.pillars as {
+      actions?: BlockActionInput[] | null
       body?: string
       buttonLabel?: string
       color?: string
@@ -91,61 +90,96 @@ export async function PillarsBlock({
         <div className="grid grid-cols-1 gap-grid lg:grid-cols-3">
           {pillars.map((pillar, index) => {
             const color = resolveColor(pillar.color) || 'var(--color-violet)'
-            const target = resolveNavTarget({
-              href: pillar.href,
-              label: pillar.buttonLabel,
-              linkType: pillar.linkType,
-              reference: pillar.reference,
-            })
             const cardStyle = { ['--pillar-dot' as string]: color } as CSSProperties
-            const label = target?.label || pillar.buttonLabel || null
-            const inner = (
+            const key = `${pillar.title}-${index}`
+            const link = resolvePillarLink(pillar, siteSlug)
+            const inner = (buttons?: ReactNode) => (
               <PillarInner
                 body={pillar.body}
-                buttonLabel={label}
+                buttons={buttons}
                 color={color}
                 title={pillar.title}
               />
             )
 
-            if (target?.kind === 'link') {
+            // Several links: the card is not clickable, so nothing interactive is nested.
+            if (link.kind === 'buttons') {
               return (
-                <a
-                  aria-label={`${pillar.title}. ${target.label}`}
-                  className="card-tile flex flex-col justify-between gap-grid p-card lg:min-h-[482px]"
-                  data-component="pillar-column"
-                  href={withSiteQuery(target.href, siteSlug)}
-                  key={`${pillar.title}-${index}`}
-                  style={cardStyle}
-                >
-                  {inner}
-                </a>
+                <div className={CARD_CLASS} data-component="pillar-column" key={key} style={cardStyle}>
+                  {inner(
+                    <div className="flex flex-wrap gap-3">
+                      {link.actions.map((action, actionIndex) => (
+                        <FormOrLinkButton
+                          backgroundColor={action.backgroundColor}
+                          external={action.external}
+                          formId={action.formId}
+                          formTitle={action.formTitle}
+                          href={action.href || '#'}
+                          key={`${action.label}-${actionIndex}`}
+                          newTab={action.newTab}
+                          variant={action.variant || 'outline'}
+                        >
+                          {action.label}
+                        </FormOrLinkButton>
+                      ))}
+                    </div>,
+                  )}
+                </div>
               )
             }
 
-            if (target?.kind === 'form') {
+            if (link.kind === 'none') {
               return (
-                <PillarFormCardClient
-                  ariaLabel={`${pillar.title}. ${target.label}`}
-                  formId={target.formId}
-                  formTitle={target.formTitle}
-                  key={`${pillar.title}-${index}`}
+                <div
+                  className={`card-tile ${CARD_CLASS}`}
+                  data-component="pillar-column"
+                  key={key}
                   style={cardStyle}
                 >
-                  {inner}
+                  {inner(
+                    link.label ? (
+                      <Button tag="span" variant="outline">
+                        {link.label}
+                      </Button>
+                    ) : null,
+                  )}
+                </div>
+              )
+            }
+
+            const button = (
+              <Button backgroundColor={link.backgroundColor} tag="span" variant={link.variant}>
+                {link.label}
+              </Button>
+            )
+
+            if (link.kind === 'form') {
+              return (
+                <PillarFormCardClient
+                  ariaLabel={`${pillar.title}. ${link.label}`}
+                  formId={link.formId}
+                  formTitle={link.formTitle}
+                  key={key}
+                  style={cardStyle}
+                >
+                  {inner(button)}
                 </PillarFormCardClient>
               )
             }
 
             return (
-              <div
-                className="card-tile flex flex-col justify-between gap-grid p-card lg:min-h-[482px]"
+              <a
+                aria-label={`${pillar.title}. ${link.label}`}
+                className={`card-tile ${CARD_CLASS}`}
                 data-component="pillar-column"
-                key={`${pillar.title}-${index}`}
+                href={link.href}
+                key={key}
+                rel={link.newTab ? 'noopener noreferrer' : undefined}
                 style={cardStyle}
+                target={link.newTab ? '_blank' : undefined}
               >
-                {inner}
-              </div>
+                {inner(button)}
+              </a>
             )
           })}
         </div>

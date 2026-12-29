@@ -1410,12 +1410,21 @@
     }
 
     /*
-     * TextStateFeature colour wraps format tags (strong/em/code/…).
-     * Those tags set text-ground above → kill inherited colour.
-     * Descendants of .rt-text-color must inherit the span’s inline colour.
+     * TextStateFeature span wraps format tags (strong/em/code/…) and only draws a
+     * coloured underline. Those tags set text-ground above, which would break
+     * text inherited on dark surfaces — keep them inheriting.
      */
     .rt-text-color :where(strong, b, em, i, code, a, sub, sup) {
       color: inherit;
+    }
+
+    /* Link + coloured underline: the colour runs on at its normal height, the link line sits below it. */
+    a .rt-text-color {
+      text-underline-offset: auto;
+    }
+
+    a:has(.rt-text-color) {
+      text-underline-offset: calc(4px + 0.15em);
     }
 
     /*
