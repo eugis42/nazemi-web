@@ -838,6 +838,10 @@ export interface Stranky {
              */
             style?: ('clean' | 'bordered' | 'table') | null;
             /**
+             * Pozadí sloupců z doplňkových barev webu. Text zůstává v primární barvě.
+             */
+            backgroundColor?: string | null;
+            /**
              * Libovolný počet sloupců (max. 3 v řadě). Nadpis sloupce dejte do Textu jako H2.
              */
             columns?:
@@ -1688,6 +1692,10 @@ export interface Stranky {
              * Čisté = bez rámečků. Ohraničení = karty s mezerami. Tabulka = ohraničení bez mezer (sdílené linky).
              */
             style?: ('clean' | 'bordered' | 'table') | null;
+            /**
+             * Pozadí sloupců z doplňkových barev webu. Text zůstává v primární barvě.
+             */
+            backgroundColor?: string | null;
             /**
              * Libovolný počet sloupců (max. 3 v řadě). Nadpis sloupce dejte do Textu jako H2.
              */
@@ -3428,6 +3436,10 @@ export interface Workshopy {
              */
             style?: ('clean' | 'bordered' | 'table') | null;
             /**
+             * Pozadí sloupců z doplňkových barev webu. Text zůstává v primární barvě.
+             */
+            backgroundColor?: string | null;
+            /**
              * Libovolný počet sloupců (max. 3 v řadě). Nadpis sloupce dejte do Textu jako H2.
              */
             columns?:
@@ -4563,6 +4575,10 @@ export interface Projekty {
          */
         style?: ('clean' | 'bordered' | 'table') | null;
         /**
+         * Pozadí sloupců z doplňkových barev webu. Text zůstává v primární barvě.
+         */
+        backgroundColor?: string | null;
+        /**
          * Libovolný počet sloupců (max. 3 v řadě). Nadpis sloupce dejte do Textu jako H2.
          */
         columns?:
@@ -5650,6 +5666,7 @@ export interface StrankySelect<T extends boolean = true> {
           | {
               title?: T;
               style?: T;
+              backgroundColor?: T;
               columns?:
                 | T
                 | {
@@ -5960,6 +5977,7 @@ export interface StrankySelect<T extends boolean = true> {
           | {
               title?: T;
               style?: T;
+              backgroundColor?: T;
               columns?:
                 | T
                 | {
@@ -6364,6 +6382,7 @@ export interface ProjektySelect<T extends boolean = true> {
           | {
               title?: T;
               style?: T;
+              backgroundColor?: T;
               columns?:
                 | T
                 | {
@@ -6719,6 +6738,7 @@ export interface WorkshopySelect<T extends boolean = true> {
           | {
               title?: T;
               style?: T;
+              backgroundColor?: T;
               columns?:
                 | T
                 | {
