@@ -1418,9 +1418,13 @@
       color: inherit;
     }
 
-    /* Link + coloured underline: keep both lines apart, so the link stays a link. */
+    /* Link + coloured underline: the colour runs on at its normal height, the link line sits below it. */
     a .rt-text-color {
-      text-underline-offset: calc(2px + 0.2em);
+      text-underline-offset: auto;
+    }
+
+    a:has(.rt-text-color) {
+      text-underline-offset: calc(4px + 0.15em);
     }
 
     /*
