@@ -89,19 +89,23 @@ Run in this order. Server commands run in the repo clone on the server. Each scr
    pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=before-release.dump
    pg_restore --list before-release.dump | head
    ```
-2. **Code.** On the server `git pull && npm ci` (for the scripts). Then path **(A)** from the Mac. Pages that read the new columns fail until step 3, so continue at once.
-3. **Schema** (adds columns and tables only): `npm run db:push`
-4. **Content**, dry run first, then apply:
+2. **Code for the scripts.** On the server: `git pull && npm ci`. `git pull` does not touch the running app, which runs from `.next/standalone` (not in git).
+3. **Schema** (adds columns and tables only, so the old app keeps working): `npm run db:push`
+4. **App.** Path **(A)** from the Mac.
+5. **Content**, dry run first, then apply. Only after step 4: the old app cannot read the new pillar buttons.
    ```bash
    npx tsx scripts/migrate-pillar-actions.ts
    npx tsx scripts/migrate-pillar-actions.ts --apply
    npx tsx scripts/rename-flowmakers.ts
    npx tsx scripts/rename-flowmakers.ts --apply
+   ```
+   A second run of both scripts reports 0 changes.
+6. **Search:**
+   ```bash
    npx tsx scripts/backfill-search-fold.ts
    npx tsx scripts/reindex-search.ts
-   pm2 restart nazemi
    ```
-   A second run of the two content scripts reports 0 changes.
+7. **Restart:** `pm2 restart nazemi`
 
 **Roll back.** Edits made after the backup are lost. Replace `postgres` and `nazemi` if `.env` sets `POSTGRES_USER` or `POSTGRES_DB`.
 
