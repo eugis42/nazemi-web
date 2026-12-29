@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local test of deploy-standalone.sh (dry run) and remote-swap.sh, with a fake pm2 and tiny node servers.
+# Local test of deploy-standalone.sh and remote-swap.sh, with a fake pm2 and tiny node servers.
 # Touches only a new temp folder. Exit 0 only if every case passes.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -117,7 +117,7 @@ expect "wrong checksum: no file changed" test "$(ls "$APP/.next")" = "$before"
 expect "wrong checksum: live app untouched, not restarted" test "$(live) $(restarts)" = "v2 $n"
 expect "no lock is left behind" test ! -e "$APP/.next/deploy.lock"
 
-# --- Mac side: what deploy-standalone.sh refuses and packs ---
+# --- Mac side: what deploy-standalone.sh refuses, packs and sends ---
 M="$T/mac"
 mkdir -p "$M/scripts" "$M/public" "$T/home"
 cp "$REPO/scripts/deploy-standalone.sh" "$REPO/scripts/remote-swap.sh" "$M/scripts/"
@@ -173,6 +173,31 @@ expect "package has no env files" hasnt '/\.env'
 expect "package has no media" hasnt '^standalone/media'
 expect "package has no darwin sharp" hasnt 'darwin'
 expect "package name is the commit" test -f "$T"/nazemi-deploy.*/nazemi-"$(git -C "$M" rev-parse --short HEAD)".tgz
+
+# A full run of the Mac script, with stand-ins for ssh, scp and setsid (macOS has none).
+mkdir -p "$T/bin" "$T/remote"
+ln -s "$APP" "$T/remote/nazemi"
+cat >"$T/bin/ssh" <<EOF2
+#!/usr/bin/env bash
+cd "$T/remote" && HOME="$T/remote" bash -c "\${!#}"
+EOF2
+cat >"$T/bin/scp" <<EOF2
+#!/usr/bin/env bash
+dest="\${!#}"
+for f in "\$@"; do if [[ -f "\$f" ]]; then cp "\$f" "$T/remote/\${dest#*:}"; fi; done
+EOF2
+printf '#!/usr/bin/env bash\nexec "$@"\n' >"$T/bin/setsid"
+chmod +x "$T/bin/ssh" "$T/bin/scp" "$T/bin/setsid"
+cp "$T/server.js" "$S/server.js"
+deploy() { # fake mode
+  echo "{\"version\":\"mac-$1\",\"mode\":\"$1\"}" >"$S/fake.json"
+  (cd "$M" && PATH="$T/bin:$PATH" HOME="$T/home" TMPDIR="$T" NOVY_SSH_KEY="$T/no-key" \
+    bash scripts/deploy-standalone.sh) >"$T/last.log" 2>&1
+}
+if deploy ok; then ok "full run exits 0"; else bad "full run exits 0"; show; fi
+expect "full run: the Mac build is live" test "$(live)" = mac-ok
+if deploy livefail; then bad "full run reports a failed release"; else ok "full run reports a failed release"; fi
+expect "full run: previous app is back" test "$(live)" = mac-ok
 
 # The build check relies on these two lines of next.config.ts.
 expect "next.config.ts still records the host" grep -q 'allowedDevOrigins: .*publicHost' "$REPO/next.config.ts"

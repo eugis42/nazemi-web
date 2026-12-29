@@ -54,7 +54,7 @@ Keep this order.
    pg_restore --list "$HOME/before-release.dump" | head
    ```
    Set `PGPORT` to the port in the server's `DATABASE_URL` if it is not the default. If `pg_dump` or `psql` is not found, use the client tools installed for the deploy user. This dump has no user rows, so it is safe to copy to the Mac. Keep a second, full dump on the server only.
-2. **Rehearse** on a local copy restored from that dump, without users. Write the SQL here: the schema part and the content part.
+2. **Rehearse** on a local copy restored from that dump, without users. Prepare and test there the SQL for the next steps: the schema part and the content part.
 3. **Schema**: run additive SQL (new tables and columns only) in one transaction, so the old app keeps working. `psql -v ON_ERROR_STOP=1 --single-transaction -f schema.sql`
 4. **App**: release as above.
 5. **Content**: run the content SQL in one transaction. Guard each change by the old value (`UPDATE ... WHERE column = 'old value'`), and have a tested undo script ready.
