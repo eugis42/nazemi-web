@@ -78,6 +78,44 @@ Full production order (standalone build on laptop, media symlink, seeds, Kontakt
 
 Once per env, after deploying the 3-role code: `npm run db:push`, then `npx tsx scripts/migrate-roles-superadmin.ts` (every existing `admin` → `superadmin`). Then downgrade people to Admin by hand in Administrace → Uživatelé (superadmins manage admins + superadmins; admins manage editors only; nobody sets another user's password — use "Zapomenuté heslo"; the last superadmin cannot be demoted/deleted).
 
+## Release: pillar buttons, block background, FlowMakers spelling
+
+Run in this order. Server commands run in the repo clone on the server. Each script prints the database name first, so check it.
+
+1. **Back up the target database** and note the running commit:
+   ```bash
+   set -a; . ./.env; set +a
+   git rev-parse HEAD
+   pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=before-release.dump
+   pg_restore --list before-release.dump | head
+   ```
+2. **Code.** On the server `git pull && npm ci` (for the scripts). Then path **(A)** from the Mac. Pages that read the new columns fail until step 3, so continue at once.
+3. **Schema** (adds columns and tables only): `npm run db:push`
+4. **Content**, dry run first, then apply:
+   ```bash
+   npx tsx scripts/migrate-pillar-actions.ts
+   npx tsx scripts/migrate-pillar-actions.ts --apply
+   npx tsx scripts/rename-flowmakers.ts
+   npx tsx scripts/rename-flowmakers.ts --apply
+   npx tsx scripts/backfill-search-fold.ts
+   npx tsx scripts/reindex-search.ts
+   pm2 restart nazemi
+   ```
+   A second run of the two content scripts reports 0 changes.
+
+**Roll back.** Edits made after the backup are lost. Replace `postgres` and `nazemi` if `.env` sets `POSTGRES_USER` or `POSTGRES_DB`.
+
+```bash
+pm2 stop nazemi
+docker compose -f docker-compose.prod.yml exec -T postgres psql -U postgres -d postgres \
+  -c 'ALTER DATABASE nazemi RENAME TO nazemi_failed_release' -c 'CREATE DATABASE nazemi'
+set -a; . ./.env; set +a
+pg_restore --no-owner --no-acl -d "$DATABASE_URL" before-release.dump
+git checkout <commit from step 1>
+```
+
+Then build that commit on the Mac and run `npm run deploy:novy`, which starts the app again. Do not run `db:push` from the old commit against a database that still has the new columns, because it drops them.
+
 ## Staging checklist (`novy.nazemi.cz`)
 
 1. **Clone** on the VPS and install deps (for scripts/migrations — **not** for building the site):
