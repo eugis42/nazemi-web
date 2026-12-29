@@ -2,7 +2,9 @@ import type { Where } from 'payload'
 
 /**
  * One rule for past and upcoming events: an event is over once its end has
- * passed. Without an end it lasts until the end of its start day in Prague.
+ * passed. An end at exactly midnight in Prague is a date without a time and lasts
+ * until the end of that day. Without an end the event lasts until the end of its
+ * start day.
  */
 
 const PRAGUE_OFFSET = new Intl.DateTimeFormat('en-US', {
@@ -31,25 +33,32 @@ export function isPastEvent(
   endDate?: string | null,
   now = new Date(),
 ): boolean {
-  if (endDate) return new Date(endDate).getTime() < now.getTime()
+  if (endDate) {
+    const end = new Date(endDate)
+    const dateOnly = end.getTime() === pragueDayStart(end).getTime()
+    return end.getTime() < (dateOnly ? pragueDayStart(now) : now).getTime()
+  }
   if (!startDate) return false
   return new Date(startDate).getTime() < pragueDayStart(now).getTime()
 }
 
 /** The same rule as a `kalendar` query. */
 export function eventsWhere(when: 'past' | 'upcoming', now = new Date()): Where {
+  const at = now.toISOString()
+  // The only date-only end that is behind `now` and still running is today's.
+  const today = pragueDayStart(now).toISOString()
   const operator = when === 'past' ? 'less_than' : 'greater_than_equal'
-  return {
-    or: [
-      { endDate: { [operator]: now.toISOString() } },
-      {
-        and: [
-          { endDate: { exists: false } },
-          { startDate: { [operator]: pragueDayStart(now).toISOString() } },
-        ],
-      },
-    ],
+  const withoutEnd: Where = {
+    and: [{ endDate: { exists: false } }, { startDate: { [operator]: today } }],
   }
+  return when === 'past'
+    ? {
+        or: [
+          { and: [{ endDate: { less_than: at } }, { endDate: { not_equals: today } }] },
+          withoutEnd,
+        ],
+      }
+    : { or: [{ endDate: { greater_than_equal: at } }, { endDate: { equals: today } }, withoutEnd] }
 }
 
 /**
