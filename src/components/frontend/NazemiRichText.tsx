@@ -29,7 +29,7 @@ import {
 } from '@/components/frontend/SpeakersTestimonialsBlocks'
 import { mediaAlt, mediaAuthorship, mediaSizeURL, mediaURL } from '@/lib/content'
 import { resolveGalleryImages } from '@/lib/gallery'
-import { textColorCss } from '@/lib/lexical-text-color'
+import { TEXT_UNDERLINE_THICKNESS, textColorCss } from '@/lib/lexical-text-color'
 import { isExternalHref } from '@/lib/links'
 import type { Media } from '@/payload-types'
 import dynamic from 'next/dynamic'
@@ -52,11 +52,19 @@ function applyTextColorState(
 ): ReactNode {
   const state = node[NODE_STATE_KEY]
   const token = state?.color
-  if (!token) return children
+  if (!token || token === 'ground') return children
   const color = textColorCss(token)
   if (!color) return children
   return (
-    <span className="rt-text-color" data-color={token} style={{ color }}>
+    <span
+      className="rt-text-color"
+      data-color={token}
+      style={{
+        textDecorationColor: color,
+        textDecorationLine: 'underline',
+        textDecorationThickness: TEXT_UNDERLINE_THICKNESS,
+      }}
+    >
       {children}
     </span>
   )
