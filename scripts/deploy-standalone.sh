@@ -20,7 +20,8 @@ case "${1:-}" in
   *) die "usage: $0 [--dry-run]" ;;
 esac
 
-if [[ -f "${HOME}/.config/nazemi/novy-ssh.env" ]]; then
+# Not needed for a dry run or a login by key from the environment.
+if [[ -z "$DRY" && -z "${NOVY_SSH_KEY:-}" && -f "${HOME}/.config/nazemi/novy-ssh.env" ]]; then
   # shellcheck disable=SC1091
   set -a && . "${HOME}/.config/nazemi/novy-ssh.env" && set +a
 fi

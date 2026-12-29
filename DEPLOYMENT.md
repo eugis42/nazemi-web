@@ -50,10 +50,10 @@ Keep this order.
    cd ~/nazemi && umask 077
    set -a; . ./.env; set +a
    export PGHOST=127.0.0.1 PGUSER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD" PGDATABASE="$POSTGRES_DB"
-   pg_dump --format=custom --no-owner --no-acl --exclude-table-data=public.users --exclude-table-data=public.users_sessions --file="$HOME/before-release.dump"
+   pg_dump --format=custom --no-owner --no-acl --exclude-table-data='public.users*' --exclude-table-data='public.form_submissions*' --exclude-table-data='public.payload_preferences*' --exclude-table-data='public.payload_locked*' --file="$HOME/before-release.dump"
    pg_restore --list "$HOME/before-release.dump" | head
    ```
-   Set `PGPORT` to the port in the server's `DATABASE_URL` if it is not the default. If `pg_dump` or `psql` is not found, use the client tools installed for the deploy user. This dump has no user rows, so it is safe to copy to the Mac. Keep a second, full dump on the server only.
+   Set `PGPORT` to the port in the server's `DATABASE_URL` if it is not the default. If `pg_dump` or `psql` is not found, use the client tools installed for the deploy user. This dump leaves out users, form submissions and personal settings. If a new table holds personal data, leave it out too before you copy the dump to the Mac. Also make a full dump, which is the real backup. It stays on the server only.
 2. **Rehearse** on a local copy restored from that dump, without users. Prepare and test there the SQL for the next steps: the schema part and the content part.
 3. **Schema**: run additive SQL (new tables and columns only) in one transaction, so the old app keeps working. `psql -v ON_ERROR_STOP=1 --single-transaction -f schema.sql`
 4. **App**: release as above.
@@ -81,7 +81,7 @@ Keep this order.
 
 ## Roles migration (superadmin / admin / editor)
 
-Once per env, after deploying the 3-role code: a schema change (below), then `npx tsx scripts/migrate-roles-superadmin.ts` (every existing `admin` → `superadmin`). Then downgrade people to Admin by hand in Administrace → Uživatelé (superadmins manage admins + superadmins; admins manage editors only; nobody sets another user's password — use "Zapomenuté heslo"; the last superadmin cannot be demoted/deleted).
+Done in production. An older local database needs it once: `npm run db:push`, then `npx tsx scripts/migrate-roles-superadmin.ts` (every existing `admin` → `superadmin`). People are downgraded to Admin by hand in Administrace → Uživatelé (superadmins manage admins + superadmins; admins manage editors only; nobody sets another user's password — use "Zapomenuté heslo"; the last superadmin cannot be demoted/deleted).
 
 ## New server
 
