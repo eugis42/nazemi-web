@@ -17,6 +17,6 @@ Package manager: **npm** (`package-lock.json`). Don't add other lockfiles.
 
 ## Hard rules
 - **Schema change** (collections/fields/blocks/enums/versions) → run `npm run db:push` locally immediately, plus `npm run generate:types` if shapes changed. Mention it in the reply. Skipping = "column does not exist" on live + `_v` tables.
-- **Deploy** = build on Mac, `npm run deploy:novy`. Never run a full `next build` on the VPS (4 GiB, OOMed). See DEPLOYMENT.md.
+- **Deploy** = build on Mac, commit, then `npm run deploy:production` (asks the live server; only when told to). Never run a full `next build` on the VPS (4 GiB, OOMed). See DEPLOYMENT.md.
 - **Never** overwrite prod `users` / `users_sessions`. Content moves via `npm run db:dump-content` / `db:restore-content` only.
 - `media/` (uploads) and `.env` are not in git.

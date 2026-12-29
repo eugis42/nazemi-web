@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Emergency VPS build for 4 GiB CT. Prefer Mac + ./scripts/deploy-standalone.sh.
+# Old emergency build on the server. Do not use it on nazemi.cz: a build there replaces .next,
+# which holds the live app and the older copies. Build on the Mac: npm run deploy:production.
 # Ceiling: Next+Payload still wants ~1–2 GiB; stop app + swap help. No magic.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,4 +20,4 @@ echo "  ln -sfn \"\$(pwd)/media\" .next/standalone/media"
 echo "  pm2 start nazemi   # or: ./start-standalone.sh"
 echo "  pm2 save && sudo env PATH=\$PATH pm2 startup   # once, so reboot restores"
 echo
-echo "If this OOM'd: add 1–2 GiB swap (see DEPLOYMENT.md) or build on Mac."
+echo "If this OOM'd: build on the Mac instead (see DEPLOYMENT.md)."

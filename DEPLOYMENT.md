@@ -1,193 +1,97 @@
-# Deployment (staging / production)
+# Deployment
 
-NaZemi runs as Next.js + Payload on the host (Node), Postgres in Docker (`docker-compose.prod.yml`). **CMS uploads and DB content are not in git** — they live on the server.
+`nazemi.cz`, `flowmakers.nazemi.cz` and `nanebi.nazemi.cz` are one app on one server. There is no staging server. **CMS content and uploads are not in git**, they live on the server.
 
-## Sanctioned deploy paths (only these)
+## The server
 
-| Path | When | What runs on VPS |
-|------|------|------------------|
-| **(A) Mac/CI → upload** | **Default / always preferred** | Extract tarball, `media` symlink, `pm2 restart` — **never** `next build` |
-| **(B) Emergency lowmem** | Mac unavailable + must rebuild | `./scripts/build-on-server.sh` (stops pm2, `ALLOW_LOWMEM_BUILD=1`, heap 1792, cpus=1) + swap |
+- App folder `~/nazemi`, pm2 process `nazemi`, port 3000 on `127.0.0.1`, started by `start-standalone.sh`.
+- Postgres 16 runs on the host, not in Docker. There is no Docker access. The login is in the server's `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). Never pass `DATABASE_URL` as a command argument: other users of the host can see it.
+- Node: `~/.nvm/versions/node/v22.23.2/bin`.
+- 4 GiB RAM, no swap. **Never build on the server.**
+- **Never run `git pull` or `npm ci` in `~/nazemi`.** The running app loads the Linux `sharp` from `~/nazemi/node_modules`, and a Mac build does not ship it. Without it every page is HTTP 500.
+- Check pages from inside the server, against `127.0.0.1:3000` with a `Host` header. Many quick requests from outside get your address blocked.
 
-**Hard rule:** do **not** run unrestricted / fat `next build` on `novy` (4 GiB). That caused the 2026-09-30 OOM.
+## Release (from the Mac)
 
-### (A) Happy path
-
-```bash
-# Mac
-export NEXT_PUBLIC_SERVER_URL=https://novy.nazemi.cz
-npm run build          # lowmem-safe default (or: npm run build:fast on a big Mac)
-npm run deploy:novy    # = ./scripts/deploy-standalone.sh
-```
-
-`deploy-standalone.sh` packs lean standalone (no `media/`), uploads, extracts, `ln -sfn …/media .next/standalone/media`, `pm2 restart` + `pm2 save`.
-
-### (B) Emergency on VPS
+Commit first, then:
 
 ```bash
-./scripts/build-on-server.sh
-# then media symlink + pm2 start (script prints reminders)
+NEXT_PUBLIC_SERVER_URL=https://nazemi.cz npm run build   # or build:fast
+npm run deploy:production -- --dry-run                   # optional: pack only, connects nowhere
+npm run deploy:production
 ```
 
-Complementary once (root): **1–2 GiB swap** so lowmem has headroom — see recipe below.
+The script refuses a git tree with changes and a build made for another address. It names the package by the commit, but it cannot tell whether the build is older than that commit, so always build right before. SSH login: `NOVY_SSH_KEY` (path to a key file) or the other `NOVY_SSH_*` variables, see the head of `scripts/deploy-standalone.sh`.
 
-### Build scripts
+On the server, `scripts/remote-swap.sh` checks the package, unpacks it beside the live app and starts it on port 3100 for a trial. Only when the trial passes does it swap the app, restart pm2 and check all three hosts. If a check fails after the swap, it puts the previous app back by itself. It runs detached, so a lost connection does not stop it. Its output is in `~/nazemi-releases/<release>/swap.log`.
 
-| Command | Behavior |
-|---------|----------|
-| `npm run build` | **Default = lowmem-safe** (heap 1792, `cpus:1`). On Linux with &lt; 6 GiB RAM: **refuses** unless `ALLOW_LOWMEM_BUILD=1` |
-| `npm run build:lowmem` | Alias of `build` |
-| `npm run build:fast` | Parallel / heap 8000 — Mac/CI only. On &lt; 6 GiB: **refuses** unless `ALLOW_FAT_BUILD=1` |
-| `scripts/assert-not-vps-build.sh` | Guard used by the wrappers above |
+A change of dependencies that needs another `sharp` version fails the image check in the trial. Plan that as a separate, manual step.
 
----
+`npm run test:deploy` tests both scripts locally.
+
+## Way back
+
+On the server:
+
+```bash
+bash ~/nazemi/.next/remote-swap.sh back
+```
+
+This returns to the app that was live before. A second `back` goes forward again. It changes the app only, not the database.
+
+Old apps stay in `~/nazemi/.next/standalone-old-*` (and `-new-*`, `-failed-*` after a failed run). Nothing is deleted automatically. The script lists them; remove by hand those you no longer need.
+
+## Schema or content change
+
+Keep this order.
+
+1. **Back up** the database with `pg_dump` on the server, and check that the file can be listed:
+   ```bash
+   cd ~/nazemi && umask 077
+   set -a; . ./.env; set +a
+   export PGHOST=127.0.0.1 PGUSER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD" PGDATABASE="$POSTGRES_DB"
+   pg_dump --format=custom --no-owner --no-acl --exclude-table-data=public.users --exclude-table-data=public.users_sessions --file="$HOME/before-release.dump"
+   pg_restore --list "$HOME/before-release.dump" | head
+   ```
+   Set `PGPORT` to the port in the server's `DATABASE_URL` if it is not the default. If `pg_dump` or `psql` is not found, use the client tools installed for the deploy user. This dump has no user rows, so it is safe to copy to the Mac. Keep a second, full dump on the server only.
+2. **Rehearse** on a local copy restored from that dump, without users. Write the SQL here: the schema part and the content part.
+3. **Schema**: run additive SQL (new tables and columns only) in one transaction, so the old app keeps working. `psql -v ON_ERROR_STOP=1 --single-transaction -f schema.sql`
+4. **App**: release as above.
+5. **Content**: run the content SQL in one transaction. Guard each change by the old value (`UPDATE ... WHERE column = 'old value'`), and have a tested undo script ready.
+6. **Check** the three sites and the admin. A second run of the content SQL changes nothing.
+
+`npm run db:push` and the `scripts/*.ts` migrations are for local databases. Do not run them in `~/nazemi`. Never drop or rename a column while an older app may still be needed for `back`.
 
 ## What stays on the server (not in git)
 
 | Path / data | Purpose |
 |-------------|---------|
-| `media/` | Payload Media uploads (bind mount or local disk) |
-| Postgres volume | All CMS content (pages, news, users, sites, …) |
-| `.env` | Secrets (`PAYLOAD_SECRET`, DB password, SMTP, admin bootstrap) |
+| `media/` | Payload Media uploads |
+| Postgres database | All CMS content (pages, news, users, sites, ...) |
+| `.env` | Secrets |
 
-Seed assets for a fresh install: `public/seed/` (in repo) + `npm run seed`.
+## Users are sacred
 
-## Users are sacred — do not overwrite
+**Never** copy local database users to the server. Local seed accounts must not replace real editors.
 
-**Never** sync local DB users onto staging/prod. Local seed accounts (`admin@nazemi.local`, `test@test.com`) must not replace real editors.
-
-| Do | Don’t |
-|----|--------|
-| `./scripts/db-dump-content.sh` / `./scripts/db-restore-content.sh` | `DROP SCHEMA public CASCADE` + full `pg_restore` for “content update” |
-| Keep `users` + `users_sessions` on the server | Include `users` in content dumps |
-| After a bad wipe: `npx tsx scripts/set-prod-admin.ts` then forgot-password | Restore local dump over prod logins |
-
-Content restore script always snapshots `users`/`users_sessions` first. SMTP (`SMTP_*` in `.env`) is independent of DB dumps — leave it alone when restoring content.
-
-## Post–PR #13 content migrations
-
-Before `npm run db:push` on an existing DB that still has Karty / `borders`:
-
-1. `npx tsx scripts/migrate-sloupce-unify.ts` (Karty → Sloupce; keep titles)
-2. `npx tsx scripts/migrate-sloupce-style.ts` (`borders` → `style`)
-3. Then `npm run db:push`
-
-Full production order (standalone build on laptop, media symlink, seeds, Kontakt field drops, what **not** to re-seed) lived in the old Cursor project store — **not in this repo**. Steps above + "Staging checklist" below are the source of truth.
+- Keep `users` and `users_sessions` as they are on the server, and leave them out of content dumps.
+- Never `DROP SCHEMA public CASCADE` or restore a full dump over the server to update content.
+- Locally, `npm run db:dump-content` and `npm run db:restore-content -- file.dump` leave users out. Do not run them on the server as they are: they pass `DATABASE_URL` as an argument.
+- SMTP settings (`SMTP_*` in `.env`) do not depend on the database. Leave them alone.
 
 ## Roles migration (superadmin / admin / editor)
 
-Once per env, after deploying the 3-role code: `npm run db:push`, then `npx tsx scripts/migrate-roles-superadmin.ts` (every existing `admin` → `superadmin`). Then downgrade people to Admin by hand in Administrace → Uživatelé (superadmins manage admins + superadmins; admins manage editors only; nobody sets another user's password — use "Zapomenuté heslo"; the last superadmin cannot be demoted/deleted).
+Once per env, after deploying the 3-role code: a schema change (below), then `npx tsx scripts/migrate-roles-superadmin.ts` (every existing `admin` → `superadmin`). Then downgrade people to Admin by hand in Administrace → Uživatelé (superadmins manage admins + superadmins; admins manage editors only; nobody sets another user's password — use "Zapomenuté heslo"; the last superadmin cannot be demoted/deleted).
 
-## Release: pillar buttons, block background, FlowMakers spelling
+## New server
 
-Run in this order. Server commands run in the repo clone on the server. Each script prints the database name first, so check it.
-
-1. **Back up the target database** and note the running commit:
-   ```bash
-   set -a; . ./.env; set +a
-   git rev-parse HEAD
-   pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=before-release.dump
-   pg_restore --list before-release.dump | head
-   ```
-2. **Code for the scripts.** On the server: `git pull && npm ci`. `git pull` does not touch the running app, which runs from `.next/standalone` (not in git).
-3. **Schema** (adds columns and tables only, so the old app keeps working): `npm run db:push`
-4. **App.** Path **(A)** from the Mac.
-5. **Content**, dry run first, then apply. Only after step 4: the old app cannot read the new pillar buttons.
-   ```bash
-   npx tsx scripts/migrate-pillar-actions.ts
-   npx tsx scripts/migrate-pillar-actions.ts --apply
-   npx tsx scripts/rename-flowmakers.ts
-   npx tsx scripts/rename-flowmakers.ts --apply
-   ```
-   A second run of both scripts reports 0 changes.
-6. **Search:**
-   ```bash
-   npx tsx scripts/backfill-search-fold.ts
-   npx tsx scripts/reindex-search.ts
-   ```
-7. **Restart:** `pm2 restart nazemi`
-
-**Roll back.** Edits made after the backup are lost. Replace `postgres` and `nazemi` if `.env` sets `POSTGRES_USER` or `POSTGRES_DB`.
-
-```bash
-pm2 stop nazemi
-docker compose -f docker-compose.prod.yml exec -T postgres psql -U postgres -d postgres \
-  -c 'ALTER DATABASE nazemi RENAME TO nazemi_failed_release' -c 'CREATE DATABASE nazemi'
-set -a; . ./.env; set +a
-pg_restore --no-owner --no-acl -d "$DATABASE_URL" before-release.dump
-git checkout <commit from step 1>
-```
-
-Then build that commit on the Mac and run `npm run deploy:novy`, which starts the app again. Do not run `db:push` from the old commit against a database that still has the new columns, because it drops them.
-
-## Staging checklist (`novy.nazemi.cz`)
-
-1. **Clone** on the VPS and install deps (for scripts/migrations — **not** for building the site):
-   ```bash
-   git clone https://github.com/eugis42/nazemi-web.git nazemi
-   cd nazemi
-   npm ci
-   ```
-
-2. **Environment** — copy template and fill secrets (never commit `.env`):
-   ```bash
-   cp .env.example .env
-   ```
-   Required: `DATABASE_URL`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`, `NEXT_PUBLIC_SERVER_URL=https://novy.nazemi.cz`, SMTP vars, `POSTGRES_PASSWORD` for Docker.
-
-3. **Postgres**:
-   ```bash
-   docker compose -f docker-compose.prod.yml up -d
-   ```
-
-4. **Schema** (after first deploy or schema changes — run data migrations first if needed, see above):
-   ```bash
-   npm run db:push
-   ```
-
-5. **Build & run** — use path **(A)** above. Start with `./start-standalone.sh` / pm2. Expose port 3000 behind nginx/Caddy with TLS.
-
-   - After CT reboot: app must come back. Once as the deploy user (or root, depending on host):
-     ```bash
-     pm2 start ./start-standalone.sh --name nazemi
-     pm2 save
-     # print + run the systemd line pm2 suggests (often needs sudo):
-     pm2 startup
-     ```
-   - Optional swap on the CT (once, as root) for emergency lowmem builds:
-
-     ```bash
-     fallocate -l 2G /swapfile
-     chmod 600 /swapfile
-     mkswap /swapfile
-     swapon /swapfile
-     # persist: add `/swapfile none swap sw 0 0` to /etc/fstab
-     ```
-
-6. **First admin** (once, with `PROD_ADMIN_*` in `.env`):
-   ```bash
-   npx tsx scripts/set-prod-admin.ts
-   ```
-
-7. **Optional demo content** (staging only):
-   ```bash
-   npm run seed
-   ```
-
-8. **Gmail SMTP relay** — allowlist the VPS outbound IP in Google Workspace; no SMTP password. Port `587` (STARTTLS) or `465` (SSL) via `SMTP_PORT`.
-
-## Local development
-
-```bash
-cp .env.example .env
-docker compose up -d postgres   # or host Postgres on 5432
-npm run db:push
-npm run dev   # portless → http://nazemi.localhost (:4100)
-```
-
-Needs global `portless` (`npm i -g portless`). Set `NEXT_PUBLIC_SERVER_URL=http://nazemi.localhost`. Skip with `PORTLESS=0 npm run dev:app` if needed.
-
-Default seed admin (local): `admin@nazemi.local` / `payload-demo-password` after `npm run seed`.
+1. Install Node 22, pm2 and Postgres 16. Clone the repository to `~/nazemi` and run `npm ci` there once, before any app runs. This provides the Linux `sharp`.
+2. `cp .env.example .env` and fill it in (never commit it): `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`, `NEXT_PUBLIC_SERVER_URL`, SMTP variables.
+3. Create the database and its schema (`npm run db:push`, only while the database is empty). Create `media/` and `.next/`.
+4. `start-standalone.sh` (in the repository) starts the app with `.env` and the `media/` link. Set `HOSTNAME=127.0.0.1` in `.env` so it listens locally only.
+5. Release from the Mac, then `pm2 save` and run the line that `pm2 startup` prints, so the app comes back after a reboot.
+6. First admin: `npx tsx scripts/set-prod-admin.ts` with `PROD_ADMIN_*` in `.env`.
+7. Put a reverse proxy with TLS in front of port 3000. Email goes through the Gmail SMTP relay: allow the server's outbound address in Google Workspace.
 
 ## Sub-site hosting (DNS / TLS / proxy)
 
@@ -207,19 +111,15 @@ Same Node app as main; reverse proxy must accept the Host and terminate TLS. CMS
 
 Flip CMS `hostingMode` only after the three above work for that host. App then 308-redirects `?site=` / wrong host to the canonical origin.
 
-## Useful scripts
+## Local development
 
-| Command | Purpose |
-|---------|---------|
-| `npm run build` | **Default lowmem-safe** build (also OK on Mac) |
-| `npm run build:fast` | Full parallel / 8 GiB heap — Mac/CI only |
-| `npm run build:lowmem` | Alias of `build` |
-| `npm run deploy:novy` | Pack + upload standalone + pm2 restart (**no** VPS build) |
-| `./scripts/build-on-server.sh` | Emergency: stop pm2 → lowmem build |
-| `scripts/assert-not-vps-build.sh` | RAM guard for build wrappers |
-| `npm run db:push` | Apply Payload schema (PTY wrapper auto-accepts drizzle create prompts) |
-| `npm run seed` | Populate demo content |
-| `npx tsx scripts/set-prod-admin.ts` | Create/update production admin (also strips seed users) |
-| `npm run db:dump-content` | Dump DB **without** `users` / `users_sessions` |
-| `npm run db:restore-content -- file.dump` | Restore content; snapshots users first |
-| `npx tsx scripts/reindex-search.ts` | Rebuild search index |
+```bash
+cp .env.example .env
+docker compose up -d postgres   # or host Postgres on 5432
+npm run db:push
+npm run dev   # portless → http://nazemi.localhost (:4100)
+```
+
+Needs global `portless` (`npm i -g portless`). Set `NEXT_PUBLIC_SERVER_URL=http://nazemi.localhost`. Skip with `PORTLESS=0 npm run dev:app` if needed.
+
+Default seed admin (local): `admin@nazemi.local` / `payload-demo-password` after `npm run seed`.

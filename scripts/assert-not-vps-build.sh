@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Refuse fat / casual builds on low-RAM Linux (novy = 4 GiB).
+# Refuse fat / casual builds on low-RAM Linux (the server has 4 GiB).
 # Modes:
 #   fat     — default for `npm run build:fast`. Abort if MemTotal < 6 GiB
 #             unless ALLOW_FAT_BUILD=1.
@@ -36,13 +36,11 @@ case "$MODE" in
     fi
     cat >&2 <<EOF
 REFUSE: fat Next build on low-RAM host (${MEM_GIB} GiB < 6 GiB).
-This OOM'd novy.nazemi.cz (4 GiB, no swap) on 2026-09-30.
+This OOM'd the server (4 GiB, no swap) on 2026-09-30.
 
-Sanctioned paths:
-  (A) Build on Mac/CI → ./scripts/deploy-standalone.sh
-  (B) Emergency on VPS: stop app + swap, then:
-        ALLOW_LOWMEM_BUILD=1 npm run build
-      or: ./scripts/build-on-server.sh
+Sanctioned path:
+  Build on the Mac → npm run deploy:production (see DEPLOYMENT.md).
+  Do not build on the server.
 
 Override (dangerous): ALLOW_FAT_BUILD=1 npm run build:fast
 EOF
@@ -57,10 +55,9 @@ EOF
 REFUSE: npm run build on low-RAM host (${MEM_GIB} GiB < 6 GiB).
 Even lowmem Next+Payload wants ~1–2 GiB; building while the app is up can OOM the CT.
 
-Sanctioned paths:
-  (A) Mac/CI: npm run build && ./scripts/deploy-standalone.sh
-  (B) Emergency VPS: ./scripts/build-on-server.sh
-      (stops pm2, sets ALLOW_LOWMEM_BUILD=1, heap 1792, cpus=1)
+Sanctioned path:
+  Build on the Mac → npm run deploy:production
+  Do not build on the server.
 
 Docs: DEPLOYMENT.md
 EOF
